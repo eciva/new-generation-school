@@ -74,11 +74,16 @@ export default function Navbar() {
           >
             <Box
               as="img"
-              src="/ЛОГО.png"
+              src="/ЛОГО_2.png"
               alt="New Generation School Logo"
               h="10"
               w="auto"
-              style={{ maxHeight: "40px", maxWidth: "160px", width: "auto", height: "40px" }}
+              style={{
+                maxHeight: "40px",
+                maxWidth: "160px",
+                width: "auto",
+                height: "40px",
+              }}
               objectFit="contain"
               transition="transform 0.2s"
               _groupHover={{ transform: "scale(1.05)" }}
@@ -136,8 +141,12 @@ export default function Navbar() {
                   rounded="full"
                   color={isActive ? "#981509" : "#332b1f"}
                   bg={isActive ? "#ffffff" : "transparent"}
-                  border={isActive ? "1px solid #e7e0d2" : "1px solid transparent"}
-                  boxShadow={isActive ? "0 2px 8px rgba(51, 43, 31, 0.06)" : "none"}
+                  border={
+                    isActive ? "1px solid #e7e0d2" : "1px solid transparent"
+                  }
+                  boxShadow={
+                    isActive ? "0 2px 8px rgba(51, 43, 31, 0.06)" : "none"
+                  }
                   transition="all 0.2s"
                   display="inline-flex"
                   alignItems="center"
@@ -156,7 +165,12 @@ export default function Navbar() {
 
           {/* Trailing Action */}
           <HStack gap={{ base: 2, md: 3, "2xl": 4 }} flexShrink={0}>
-            <HStack display={{ base: "none", "2xl": "flex" }} gap={2} mr={1} flexShrink={0}>
+            <HStack
+              display={{ base: "none", "2xl": "flex" }}
+              gap={2}
+              mr={1}
+              flexShrink={0}
+            >
               <Box
                 as="span"
                 className="material-symbols-outlined"
@@ -209,7 +223,11 @@ export default function Navbar() {
               rounded="full"
               transition="all 0.2s"
               boxShadow="0 8px 20px -6px rgba(152, 21, 9, 0.36)"
-              _hover={{ bg: "#7c1006", textDecoration: "none", transform: "translateY(-1px)" }}
+              _hover={{
+                bg: "#7c1006",
+                textDecoration: "none",
+                transform: "translateY(-1px)",
+              }}
             >
               Подать заявку
             </ChakraLink>
@@ -270,7 +288,11 @@ export default function Navbar() {
                     onClick={onClose}
                     color={isActive ? "#981509" : "#332b1f"}
                     bg={isActive ? "#fbf1f0" : "transparent"}
-                    border={isActive ? "1px solid rgba(152, 21, 9, 0.2)" : "1px solid transparent"}
+                    border={
+                      isActive
+                        ? "1px solid rgba(152, 21, 9, 0.2)"
+                        : "1px solid transparent"
+                    }
                     fontWeight={isActive ? "700" : "600"}
                     fontSize="md"
                     px={4}
@@ -286,7 +308,15 @@ export default function Navbar() {
                       <Text>{link.label}</Text>
                     </Flex>
                     {link.isAi && (
-                      <Badge bg="#981509" color="#ffffff" fontSize="10px" px={2} py={0.5} rounded="full" fontWeight="bold">
+                      <Badge
+                        bg="#981509"
+                        color="#ffffff"
+                        fontSize="10px"
+                        px={2}
+                        py={0.5}
+                        rounded="full"
+                        fontWeight="bold"
+                      >
                         AI
                       </Badge>
                     )}
@@ -298,13 +328,27 @@ export default function Navbar() {
               })}
 
               <Box pt={4} mt={2} borderTop="1px solid #e7e0d2">
-                <Box mb={4} px={4} py={3} bg="#ffffff" border="1px solid #e7e0d2" rounded="xl">
+                <Box
+                  mb={4}
+                  px={4}
+                  py={3}
+                  bg="#ffffff"
+                  border="1px solid #e7e0d2"
+                  rounded="xl"
+                >
                   <Flex alignItems="center" gap={3} mb={2.5}>
-                    <Box as="span" className="material-symbols-outlined" fontSize="18px" color="#981509">
+                    <Box
+                      as="span"
+                      className="material-symbols-outlined"
+                      fontSize="18px"
+                      color="#981509"
+                    >
                       call
                     </Box>
                     <Box>
-                      <Text fontSize="11px" color="#6b6154" fontWeight="600">Основной номер:</Text>
+                      <Text fontSize="11px" color="#6b6154" fontWeight="600">
+                        Основной номер:
+                      </Text>
                       <Text
                         as="a"
                         href="tel:+998913259565"
@@ -318,11 +362,18 @@ export default function Navbar() {
                     </Box>
                   </Flex>
                   <Flex alignItems="center" gap={3}>
-                    <Box as="span" className="material-symbols-outlined" fontSize="18px" color="#6b6154">
+                    <Box
+                      as="span"
+                      className="material-symbols-outlined"
+                      fontSize="18px"
+                      color="#6b6154"
+                    >
                       phone_forwarded
                     </Box>
                     <Box>
-                      <Text fontSize="11px" color="#6b6154" fontWeight="600">Запасной номер:</Text>
+                      <Text fontSize="11px" color="#6b6154" fontWeight="600">
+                        Запасной номер:
+                      </Text>
                       <Text
                         as="a"
                         href="tel:+998930417140"
@@ -352,7 +403,11 @@ export default function Navbar() {
                   rounded="full"
                   boxShadow="0 8px 20px -6px rgba(152, 21, 9, 0.4)"
                   transition="all 0.2s"
-                  _hover={{ textDecoration: "none", bg: "#7c1006", transform: "translateY(-1px)" }}
+                  _hover={{
+                    textDecoration: "none",
+                    bg: "#7c1006",
+                    transform: "translateY(-1px)",
+                  }}
                   _active={{ transform: "scale(0.98)" }}
                 >
                   Подать заявку
