@@ -9,7 +9,6 @@ import {
   Flex,
   Text,
   HStack,
-  Spinner,
 } from "@chakra-ui/react";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -36,11 +35,31 @@ function transliterate(str) {
   return str
     .toLowerCase()
     .split("")
-    .map((char) => ru[char] !== undefined ? ru[char] : char)
+    .map((char) => (ru[char] !== undefined ? ru[char] : char))
     .join("")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+const inputStyle = {
+  bg: "#FAF9F6",
+  border: "1px solid #E7E0D2",
+  borderRadius: "10px",
+  color: "#332B1F",
+  _placeholder: { color: "#938879" },
+  _focus: { borderColor: "#332B1F", bg: "#FFFFFF", outline: "none" },
+};
+
+const labelStyle = {
+  as: "label",
+  display: "block",
+  fontSize: "xs",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  color: "#6B6154",
+  mb: 1.5,
+};
 
 export default function NewsForm({ initialData = null }) {
   const router = useRouter();
@@ -113,19 +132,23 @@ export default function NewsForm({ initialData = null }) {
       return;
     }
     if (!formData.body.trim()) {
-      toast({ title: "Укажите текст публикации", status: "warning", duration: 2500 });
+      toast({
+        title: "Укажите текст публикации",
+        status: "warning",
+        duration: 2500,
+      });
       return;
     }
 
     setIsLoading(true);
     try {
       const activeCategory = customCategory.trim() || formData.category;
-      
+
       let parsedDate = new Date();
       if (formData.date) {
         const rawDate = String(formData.date).trim();
         if (/^\d{2}\.\d{2}\.\d{4}$/.test(rawDate)) {
-          const [d, m, y] = rawDate.split('.');
+          const [d, m, y] = rawDate.split(".");
           parsedDate = new Date(`${y}-${m}-${d}T12:00:00Z`);
         } else {
           const d = new Date(rawDate);
@@ -134,11 +157,16 @@ export default function NewsForm({ initialData = null }) {
           }
         }
       }
-      const finalIsoDate = !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : new Date().toISOString();
+      const finalIsoDate = !isNaN(parsedDate.getTime())
+        ? parsedDate.toISOString()
+        : new Date().toISOString();
 
       const payload = {
         title: formData.title.trim(),
-        slug: formData.slug.trim() || transliterate(formData.title) || `news-${Date.now()}`,
+        slug:
+          formData.slug.trim() ||
+          transliterate(formData.title) ||
+          `news-${Date.now()}`,
         excerpt: formData.excerpt.trim() || formData.body.slice(0, 180),
         body: formData.body.trim(),
         category: activeCategory,
@@ -150,10 +178,18 @@ export default function NewsForm({ initialData = null }) {
 
       if (initialData?.id) {
         await newsService.updateNews(initialData.id, payload);
-        toast({ title: "Новость успешно обновлена", status: "success", duration: 2500 });
+        toast({
+          title: "Новость успешно обновлена",
+          status: "success",
+          duration: 2500,
+        });
       } else {
         await newsService.createNews(payload);
-        toast({ title: "Новость успешно создана", status: "success", duration: 2500 });
+        toast({
+          title: "Новость успешно создана",
+          status: "success",
+          duration: 2500,
+        });
       }
       router.push("/admin/news");
       router.refresh();
@@ -162,7 +198,9 @@ export default function NewsForm({ initialData = null }) {
       if (error.response?.data?.details) {
         const details = error.response.data.details;
         const errStrings = Object.entries(details).map(([field, errList]) => {
-          const msg = Array.isArray(errList) ? errList.join(", ") : String(errList);
+          const msg = Array.isArray(errList)
+            ? errList.join(", ")
+            : String(errList);
           return `${field}: ${msg}`;
         });
         if (errStrings.length > 0) {
@@ -196,18 +234,17 @@ export default function NewsForm({ initialData = null }) {
     <Box
       as="form"
       onSubmit={handleSubmit}
-      bg="white"
-      p={{ base: 6, md: 8 }}
-      borderRadius="2xl"
-      shadow="sm"
-      border="1px solid"
-      borderColor="gray.200"
+      bg="#FFFFFF"
+      p={{ base: 5, md: 8 }}
+      borderRadius="16px"
+      border="1px solid #E7E0D2"
+      boxShadow="0 4px 18px -6px rgba(51, 43, 31, 0.06)"
       maxW="4xl"
     >
-      <VStack spacing={5} align="stretch">
+      <VStack gap={5} align="stretch">
         <Box>
-          <Text as="label" display="block" fontSize="sm" fontWeight="bold" color="#002045" mb={1.5}>
-            Заголовок новости <span style={{ color: "#E53E3E" }}>*</span>
+          <Text {...labelStyle}>
+            Заголовок новости <Box as="span" color="#981509">*</Box>
           </Text>
           <Input
             required
@@ -215,50 +252,56 @@ export default function NewsForm({ initialData = null }) {
             value={formData.title}
             onChange={handleTitleChange}
             placeholder="Победа учеников NGS на Международной Олимпиаде..."
-            fontWeight="semibold"
+            fontWeight="600"
+            {...inputStyle}
           />
         </Box>
 
         <Flex gap={4} direction={{ base: "column", sm: "row" }}>
           <Box flex={1}>
-            <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-              URL-ссылка (slug)
-            </Text>
+            <Text {...labelStyle}>URL-ссылка (slug)</Text>
             <Input
               value={formData.slug}
-              onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, slug: e.target.value })
+              }
               placeholder="pobeda-na-mezhdunarodnoy-olimpiade"
+              {...inputStyle}
             />
           </Box>
 
-          <Box w={{ base: "full", sm: "200px" }}>
-            <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-              Дата публикации <span style={{ color: "#E53E3E" }}>*</span>
+          <Box w={{ base: "full", sm: "210px" }}>
+            <Text {...labelStyle}>
+              Дата публикации <Box as="span" color="#981509">*</Box>
             </Text>
             <Input
               required
               type="date"
               value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
+              style={{ fontVariantNumeric: "tabular-nums" }}
+              {...inputStyle}
             />
           </Box>
         </Flex>
 
         <Flex gap={4} direction={{ base: "column", sm: "row" }}>
           <Box flex={1}>
-            <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-              Категория <span style={{ color: "#E53E3E" }}>*</span>
+            <Text {...labelStyle}>
+              Категория <Box as="span" color="#981509">*</Box>
             </Text>
             <select
               style={{
                 width: "100%",
-                height: "40px",
+                height: "42px",
                 padding: "0 12px",
-                borderRadius: "8px",
-                border: "1px solid #CBD5E1",
-                background: "#fff",
+                borderRadius: "10px",
+                border: "1px solid #E7E0D2",
+                background: "#FAF9F6",
                 fontSize: "14px",
-                color: "#1E293B",
+                color: "#332B1F",
                 outline: "none",
               }}
               value={formData.category}
@@ -278,34 +321,32 @@ export default function NewsForm({ initialData = null }) {
 
           {formData.category === "Другое" && (
             <Box flex={1}>
-              <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-                Своя категория <span style={{ color: "#E53E3E" }}>*</span>
+              <Text {...labelStyle}>
+                Своя категория <Box as="span" color="#981509">*</Box>
               </Text>
               <Input
                 required
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value)}
                 placeholder="Спецпроект, Интервью..."
+                {...inputStyle}
               />
             </Box>
           )}
         </Flex>
 
         <Box>
-          <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-            Обложка (фото)
-          </Text>
-          <Flex gap={3} align="center">
+          <Text {...labelStyle}>Обложка (фото)</Text>
+          <Flex gap={3} align="center" flexWrap={{ base: "wrap", sm: "nowrap" }}>
             {formData.coverImage && (
               <Box
-                w="64px"
-                h="48px"
-                rounded="md"
+                w="72px"
+                h="50px"
+                borderRadius="10px"
                 overflow="hidden"
-                bg="gray.100"
+                bg="#F8F4EA"
                 flexShrink={0}
-                border="1px solid"
-                borderColor="gray.200"
+                border="1px solid #E7E0D2"
               >
                 <Box
                   as="img"
@@ -319,17 +360,34 @@ export default function NewsForm({ initialData = null }) {
             )}
             <Input
               value={formData.coverImage}
-              onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, coverImage: e.target.value })
+              }
               placeholder="/uploads/... или URL ссылки"
-              fontSize="xs"
+              fontSize="sm"
+              {...inputStyle}
             />
             <Button
-              colorScheme="gray"
-              isLoading={uploadingImage}
+              bg="#FFFFFF"
+              color="#332B1F"
+              border="1px solid #E7E0D2"
+              _hover={{ bg: "#FAF9F6", borderColor: "#D5CAB6" }}
+              borderRadius="10px"
+              loading={uploadingImage}
               onClick={() => fileInputRef.current?.click()}
               flexShrink={0}
+              px={4}
             >
-              Загрузить фото
+              <Flex align="center" gap={1.5}>
+                <Box
+                  as="span"
+                  className="material-symbols-outlined"
+                  fontSize="18px"
+                >
+                  upload
+                </Box>
+                <Text>Загрузить фото</Text>
+              </Flex>
             </Button>
             <input
               type="file"
@@ -342,20 +400,23 @@ export default function NewsForm({ initialData = null }) {
         </Box>
 
         <Box>
-          <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
+          <Text {...labelStyle}>
             Краткий анонс (отображается в карточках на главной)
           </Text>
           <Textarea
             rows={2}
             value={formData.excerpt}
-            onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, excerpt: e.target.value })
+            }
             placeholder="Краткое содержание новости (1-2 предложения)..."
+            {...inputStyle}
           />
         </Box>
 
         <Box>
-          <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
-            Полный текст публикации <span style={{ color: "#E53E3E" }}>*</span>
+          <Text {...labelStyle}>
+            Полный текст публикации <Box as="span" color="#981509">*</Box>
           </Text>
           <Textarea
             rows={8}
@@ -363,49 +424,80 @@ export default function NewsForm({ initialData = null }) {
             value={formData.body}
             onChange={(e) => setFormData({ ...formData, body: e.target.value })}
             placeholder="Подробный текст статьи, новости или отчета о мероприятии..."
+            {...inputStyle}
           />
         </Box>
 
         <Box>
-          <Text as="label" display="block" fontSize="sm" fontWeight="semibold" color="#002045" mb={1.5}>
+          <Text {...labelStyle}>
             Внешняя ссылка (например, ссылка на Instagram или пост)
           </Text>
           <Input
             value={formData.externalUrl}
-            onChange={(e) => setFormData({ ...formData, externalUrl: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, externalUrl: e.target.value })
+            }
             placeholder="https://instagram.com/p/..."
+            {...inputStyle}
           />
         </Box>
 
-        <Flex align="center" gap={3} pt={2}>
+        <Flex
+          align="center"
+          gap={3}
+          p={3.5}
+          bg="#F8F4EA"
+          borderRadius="12px"
+          border="1px solid #E7E0D2"
+        >
           <input
             type="checkbox"
             id="published-checkbox"
             checked={formData.published}
-            onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-            style={{ width: "20px", height: "20px", cursor: "pointer", accentColor: "#002045" }}
+            onChange={(e) =>
+              setFormData({ ...formData, published: e.target.checked })
+            }
+            style={{
+              width: "18px",
+              height: "18px",
+              cursor: "pointer",
+              accentColor: "#981509",
+            }}
           />
-          <Text as="label" htmlFor="published-checkbox" fontSize="sm" fontWeight="semibold" color="#002045" cursor="pointer">
+          <Text
+            as="label"
+            htmlFor="published-checkbox"
+            fontSize="sm"
+            fontWeight="600"
+            color="#332B1F"
+            cursor="pointer"
+          >
             Опубликовать сразу на сайте
           </Text>
         </Flex>
 
-        <HStack spacing={4} pt={4}>
+        <HStack gap={3} pt={2} borderTop="1px solid #E7E0D2">
           <Button
             type="submit"
-            colorScheme="blue"
-            bg="#002045"
-            color="white"
-            _hover={{ bg: "#003366" }}
-            isLoading={isLoading}
+            bg="#981509"
+            color="#FFFFFF"
+            _hover={{ bg: "#7C1006" }}
+            borderRadius="10px"
+            loading={isLoading}
             size="lg"
-            px={8}
+            px={7}
+            mt={3}
           >
             {initialData?.id ? "Сохранить изменения" : "Опубликовать новость"}
           </Button>
           <Button
-            variant="ghost"
+            bg="#FFFFFF"
+            color="#6B6154"
+            border="1px solid #E7E0D2"
+            _hover={{ bg: "#FAF9F6", color: "#332B1F" }}
+            borderRadius="10px"
             size="lg"
+            mt={3}
             onClick={() => router.push("/admin/news")}
           >
             Отмена

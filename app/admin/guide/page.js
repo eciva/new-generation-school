@@ -6,7 +6,6 @@ import {
   Text,
   Flex,
   SimpleGrid,
-  VStack,
   HStack,
   Badge,
   Button,
@@ -20,12 +19,12 @@ const SECTIONS = [
     title: "1. Обработка заявок родителей",
     icon: "description",
     badge: "Ежедневно",
-    badgeColor: "red",
+    badgeVariant: "crimson",
     desc: "Прием и фиксация обращений с форм записи на консультацию, поступление и экскурсии по школе.",
     steps: [
       {
         title: "Просмотр входящих заявок",
-        text: "Перейдите в раздел «Заявки». Вверху отображается счетчик новых обращений с красным индикатором.",
+        text: "Перейдите в раздел «Заявки». Вверху отображается счетчик новых обращений с бордовым индикатором.",
       },
       {
         title: "Фильтрация и поиск",
@@ -48,7 +47,7 @@ const SECTIONS = [
     title: "2. Педагогический состав и руководство",
     icon: "school",
     badge: "Кадры",
-    badgeColor: "blue",
+    badgeVariant: "parchment",
     desc: "Управление карточками учителей, квалификацией, кафедрами и фотографиями.",
     steps: [
       {
@@ -76,7 +75,7 @@ const SECTIONS = [
     title: "3. Университеты поступления выпускников",
     icon: "account_balance",
     badge: "Академика",
-    badgeColor: "purple",
+    badgeVariant: "parchment",
     desc: "Каталог мировых вузов (Ivy League, Оксфорд, Кембридж, Сингапур) и грантов.",
     steps: [
       {
@@ -100,7 +99,7 @@ const SECTIONS = [
     title: "4. Галерея современной среды и жизни школы",
     icon: "photo_library",
     badge: "Медиа",
-    badgeColor: "green",
+    badgeVariant: "positive",
     desc: "Публикация атмосферных фотографий и видеороликов кабинетов, лабораторий и спорта.",
     steps: [
       {
@@ -128,12 +127,12 @@ const SECTIONS = [
     title: "5. Публикация новостей и событий",
     icon: "newspaper",
     badge: "Пресс-центр",
-    badgeColor: "orange",
+    badgeVariant: "warning",
     desc: "Освещение олимпиад, праздников, открытых уроков и поездок школьников.",
     steps: [
       {
         title: "Создание статьи",
-        text: "Нажмите «Создать новость», укажите заголовок (URL slug генерируется автоматически), выберите категорию (Новость, Мероприятие, Олимпиада, Достижения).",
+        text: "Нажмите «Добавить новость», укажите заголовок (URL slug генерируется автоматически), выберите категорию (Новость, Мероприятие, Олимпиада, Достижения).",
       },
       {
         title: "Обложка статьи",
@@ -141,7 +140,7 @@ const SECTIONS = [
       },
       {
         title: "Публикация",
-        text: "Тумблер «Опубликовано» позволяет сохранить материал как черновик или мгновенно вывести на сайт.",
+        text: "Переключатель «Опубликовать сразу на сайте» позволяет сохранить материал как черновик или мгновенно вывести на сайт.",
       },
     ],
     link: "/admin/news",
@@ -152,7 +151,7 @@ const SECTIONS = [
     title: "6. Безопасность и правила доступа",
     icon: "security",
     badge: "Безопасность",
-    badgeColor: "teal",
+    badgeVariant: "positive",
     desc: "Контроль учетных записей администраторов и журнал аудита.",
     steps: [
       {
@@ -173,37 +172,78 @@ const SECTIONS = [
   },
 ];
 
+const getBadgeStyles = (variant) => {
+  switch (variant) {
+    case "crimson":
+      return { bg: "#FBF1F0", color: "#981509", borderColor: "#E8B4AF" };
+    case "positive":
+      return { bg: "#EEF7F2", color: "#1F6E43", borderColor: "#C6E6D4" };
+    case "warning":
+      return { bg: "#FDF6E9", color: "#9A5B13", borderColor: "#EED8AE" };
+    default:
+      return { bg: "#F3EAD6", color: "#332B1F", borderColor: "#E7E0D2" };
+  }
+};
+
 export default function AdminGuidePage() {
   const [activeTab, setActiveTab] = useState(SECTIONS[0].id);
 
-  const currentSection = SECTIONS.find((s) => s.id === activeTab) || SECTIONS[0];
+  const currentSection =
+    SECTIONS.find((s) => s.id === activeTab) || SECTIONS[0];
+  const badgeStyle = getBadgeStyles(currentSection.badgeVariant);
 
   return (
     <Box maxW="1200px" mx="auto">
       {/* Header Banner */}
       <Box
-        bg="linear-gradient(135deg, #002045 0%, #003366 100%)"
-        color="white"
-        p={{ base: 6, md: 8 }}
-        rounded="3xl"
-        mb={8}
-        boxShadow="xl"
+        bg="#332B1F"
+        color="#FAF9F6"
+        borderRadius="16px"
+        border="1px solid #4E4333"
+        mb={6}
+        overflow="hidden"
+        boxShadow="0 16px 38px -18px rgba(51, 43, 31, 0.3)"
       >
-        <Flex justify="space-between" align="center" flexWrap="wrap" gap={4}>
+        <Box h="5px" w="full" bg="#981509" />
+        <Flex
+          p={{ base: 6, md: 8 }}
+          justify="space-between"
+          align="center"
+          flexWrap="wrap"
+          gap={4}
+        >
           <Box>
-            <HStack spacing={2} mb={2}>
-              <Badge bg="yellow.400" color="black" px={2.5} py={0.5} rounded="md" fontWeight="bold">
+            <HStack gap={2.5} mb={2.5} flexWrap="wrap">
+              <Badge
+                bg="#981509"
+                color="#FFFFFF"
+                px={2.5}
+                py={0.5}
+                borderRadius="6px"
+                fontSize="11px"
+                fontWeight="700"
+                letterSpacing="0.06em"
+              >
                 NEW GENERATION SCHOOL
               </Badge>
-              <Text fontSize="xs" color="blue.200">
+              <Text fontSize="xs" color="#D5CAB6">
                 Версия системы: 2.4 Enterprise
               </Text>
             </HStack>
-            <Heading size="lg" mb={2}>
+            <Heading
+              size="lg"
+              fontFamily="heading"
+              fontWeight="700"
+              color="#FFFFFF"
+              letterSpacing="-0.02em"
+              mb={2}
+            >
               Инструкция и руководство администратора
             </Heading>
-            <Text color="blue.100" fontSize="sm" maxW="700px">
-              Подробное руководство по управлению школьным порталом NGS: прием заявок, модерация новостей, редактирование педагогического состава, вузов и галереи школы.
+            <Text color="#D5CAB6" fontSize="sm" maxW="700px" lineHeight="1.6">
+              Подробное руководство по управлению школьным порталом NGS: прием
+              заявок, модерация новостей, редактирование педагогического
+              состава, вузов и галереи школы.
             </Text>
           </Box>
 
@@ -211,73 +251,131 @@ export default function AdminGuidePage() {
             as={Link}
             href="/"
             target="_blank"
-            bg="white"
-            color="#002045"
+            bg="#FAF9F6"
+            color="#332B1F"
+            borderRadius="10px"
             size="sm"
-            _hover={{ bg: "blue.50" }}
+            px={4}
+            _hover={{ bg: "#F3EAD6", textDecoration: "none" }}
           >
-            <HStack spacing={1}>
-              <Text>Открыть сайт школы</Text>
-              <Box as="span" className="material-symbols-outlined" fontSize="sm">
+            <Flex align="center" gap={1.5}>
+              <Text fontWeight="600">Открыть сайт школы</Text>
+              <Box
+                as="span"
+                className="material-symbols-outlined"
+                fontSize="17px"
+                color="#981509"
+              >
                 open_in_new
               </Box>
-            </HStack>
+            </Flex>
           </Button>
         </Flex>
       </Box>
 
       {/* Navigation Pills */}
-      <Flex gap={2} mb={8} overflowX="auto" pb={2}>
-        {SECTIONS.map((sec) => (
-          <Button
-            key={sec.id}
-            size="sm"
-            rounded="xl"
-            variant={activeTab === sec.id ? "solid" : "outline"}
-            bg={activeTab === sec.id ? "#002045" : "white"}
-            color={activeTab === sec.id ? "white" : "gray.700"}
-            borderColor={activeTab === sec.id ? "#002045" : "gray.200"}
-            _hover={{ bg: activeTab === sec.id ? "#001835" : "gray.50" }}
-            onClick={() => setActiveTab(sec.id)}
-            flexShrink={0}
-          >
-            <HStack spacing={2}>
-              <Box as="span" className="material-symbols-outlined" fontSize="18px">
-                {sec.icon}
-              </Box>
-              <Text>{sec.title.split(". ")[1]}</Text>
-            </HStack>
-          </Button>
-        ))}
+      <Flex
+        bg="#FFFFFF"
+        p={3}
+        borderRadius="14px"
+        border="1px solid #E7E0D2"
+        gap={1.5}
+        mb={6}
+        overflowX="auto"
+      >
+        {SECTIONS.map((sec) => {
+          const active = activeTab === sec.id;
+          return (
+            <Button
+              key={sec.id}
+              size="sm"
+              borderRadius="10px"
+              bg={active ? "#332B1F" : "transparent"}
+              color={active ? "#FFFFFF" : "#6B6154"}
+              fontWeight={active ? "600" : "500"}
+              _hover={{
+                bg: active ? "#4A3F2F" : "#FAF9F6",
+                color: active ? "#FFFFFF" : "#332B1F",
+              }}
+              onClick={() => setActiveTab(sec.id)}
+              flexShrink={0}
+            >
+              <Flex align="center" gap={2}>
+                <Box
+                  as="span"
+                  className="material-symbols-outlined"
+                  fontSize="18px"
+                  color={active ? "#F3EAD6" : "#938879"}
+                >
+                  {sec.icon}
+                </Box>
+                <Text>{sec.title.split(". ")[1]}</Text>
+              </Flex>
+            </Button>
+          );
+        })}
       </Flex>
 
       {/* Active Section Detail Card */}
-      <Box bg="white" p={{ base: 6, md: 8 }} rounded="3xl" boxShadow="sm" border="1px solid" borderColor="gray.100" mb={8}>
-        <Flex justify="space-between" align="flex-start" mb={6} flexWrap="wrap" gap={4}>
+      <Box
+        bg="#FFFFFF"
+        p={{ base: 5, md: 8 }}
+        borderRadius="16px"
+        border="1px solid #E7E0D2"
+        boxShadow="0 2px 10px -4px rgba(51, 43, 31, 0.05)"
+        mb={8}
+      >
+        <Flex
+          justify="space-between"
+          align="flex-start"
+          mb={6}
+          pb={5}
+          borderBottom="1px solid #E7E0D2"
+          flexWrap="wrap"
+          gap={4}
+        >
           <Box>
-            <HStack spacing={3} mb={2}>
-              <Box
-                w={10}
-                h={10}
-                rounded="xl"
-                bg="blue.50"
-                color="blue.600"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
+            <HStack gap={3} mb={2} flexWrap="wrap">
+              <Flex
+                w="42px"
+                h="42px"
+                borderRadius="12px"
+                bg="#F3EAD6"
+                color="#981509"
+                align="center"
+                justify="center"
               >
-                <Box as="span" className="material-symbols-outlined" fontSize="24px">
+                <Box
+                  as="span"
+                  className="material-symbols-outlined"
+                  fontSize="22px"
+                >
                   {currentSection.icon}
                 </Box>
-              </Box>
-              <Heading size="md" color="#002045">
+              </Flex>
+              <Heading
+                size="md"
+                fontFamily="heading"
+                fontWeight="700"
+                color="#332B1F"
+              >
                 {currentSection.title}
               </Heading>
-              <Badge colorScheme={currentSection.badgeColor} px={2.5} py={0.5} rounded="md">
+              <Badge
+                bg={badgeStyle.bg}
+                color={badgeStyle.color}
+                border="1px solid"
+                borderColor={badgeStyle.borderColor}
+                px={2.5}
+                py={0.5}
+                borderRadius="6px"
+                fontSize="11px"
+                fontWeight="600"
+              >
                 {currentSection.badge}
               </Badge>
             </HStack>
-            <Text color="gray.600" fontSize="sm">
+            <Text color="#6B6154" fontSize="sm">
               {currentSection.desc}
             </Text>
           </Box>
@@ -285,52 +383,63 @@ export default function AdminGuidePage() {
           <Button
             as={Link}
             href={currentSection.link}
-            bg="#002045"
-            color="white"
+            bg="#981509"
+            color="#FFFFFF"
             size="sm"
-            _hover={{ bg: "#003366" }}
+            borderRadius="10px"
+            px={4}
+            _hover={{ bg: "#7C1006", textDecoration: "none" }}
           >
-            <HStack spacing={1}>
+            <Flex align="center" gap={1.5}>
               <Text>{currentSection.linkText}</Text>
-              <Box as="span" className="material-symbols-outlined" fontSize="sm">
+              <Box
+                as="span"
+                className="material-symbols-outlined"
+                fontSize="17px"
+              >
                 arrow_forward
               </Box>
-            </HStack>
+            </Flex>
           </Button>
         </Flex>
 
         {/* Steps Grid */}
-        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
           {currentSection.steps.map((step, idx) => (
             <Box
               key={idx}
               p={5}
-              bg="gray.50"
-              rounded="2xl"
-              border="1px solid"
-              borderColor="gray.100"
+              bg="#FAF9F6"
+              borderRadius="12px"
+              border="1px solid #E7E0D2"
               position="relative"
             >
               <Flex align="center" gap={3} mb={2}>
-                <Box
-                  w={7}
-                  h={7}
-                  rounded="full"
-                  bg="#002045"
-                  color="white"
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
+                <Flex
+                  w="28px"
+                  h="28px"
+                  borderRadius="8px"
+                  bg="#332B1F"
+                  color="#FAF9F6"
+                  align="center"
+                  justify="center"
                   fontSize="xs"
-                  fontWeight="bold"
+                  fontWeight="700"
+                  flexShrink={0}
+                  style={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   {idx + 1}
-                </Box>
-                <Heading size="xs" color="#002045">
+                </Flex>
+                <Heading
+                  size="xs"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
+                >
                   {step.title}
                 </Heading>
               </Flex>
-              <Text fontSize="xs" color="gray.600" lineHeight="1.6" pl={10}>
+              <Text fontSize="xs" color="#6B6154" lineHeight="1.65" pl="40px">
                 {step.text}
               </Text>
             </Box>

@@ -9,7 +9,6 @@ import {
   Button,
   Badge,
   Input,
-  Textarea,
   HStack,
   Spinner,
 } from "@chakra-ui/react";
@@ -195,6 +194,26 @@ const INITIAL_UNIVERSITIES = [
   },
 ];
 
+const inputStyle = {
+  bg: "#FAF9F6",
+  border: "1px solid #E7E0D2",
+  borderRadius: "10px",
+  color: "#332B1F",
+  _placeholder: { color: "#938879" },
+  _focus: { borderColor: "#332B1F", bg: "#FFFFFF", outline: "none" },
+};
+
+const labelStyle = {
+  as: "label",
+  display: "block",
+  fontSize: "xs",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  color: "#6B6154",
+  mb: 1.5,
+};
+
 export default function AdminUniversitiesPage() {
   const [universities, setUniversities] = useState([]);
   const [selectedRegion, setSelectedRegion] = useState("all");
@@ -213,7 +232,7 @@ export default function AdminUniversitiesPage() {
     majors: "",
     scholarship: "",
     graduates: "",
-    color: "#002045",
+    color: "#981509",
     logoLetter: "",
     logoUrl: "",
   });
@@ -253,10 +272,12 @@ export default function AdminUniversitiesPage() {
         city: uni.city || "",
         region: uni.region || "usa",
         ranking: uni.ranking || "",
-        majors: Array.isArray(uni.majors) ? uni.majors.join(", ") : uni.majors || "",
+        majors: Array.isArray(uni.majors)
+          ? uni.majors.join(", ")
+          : uni.majors || "",
         scholarship: uni.scholarship || "",
         graduates: uni.graduates || "",
-        color: uni.color || "#002045",
+        color: uni.color || "#332B1F",
         logoLetter: uni.logoLetter || "",
         logoUrl: uni.logoUrl || "",
       });
@@ -271,7 +292,7 @@ export default function AdminUniversitiesPage() {
         majors: "Computer Science, Economics",
         scholarship: "Full Scholarship",
         graduates: "2 выпускника",
-        color: "#002045",
+        color: "#981509",
         logoLetter: "U",
         logoUrl: "",
       });
@@ -295,9 +316,13 @@ export default function AdminUniversitiesPage() {
       return;
     }
 
-    const majorsArr = typeof formData.majors === "string"
-      ? formData.majors.split(",").map((m) => m.trim()).filter(Boolean)
-      : formData.majors;
+    const majorsArr =
+      typeof formData.majors === "string"
+        ? formData.majors
+            .split(",")
+            .map((m) => m.trim())
+            .filter(Boolean)
+        : formData.majors;
 
     const payload = {
       ...formData,
@@ -307,7 +332,9 @@ export default function AdminUniversitiesPage() {
 
     let updated = [...universities];
     if (editingUni) {
-      updated = updated.map((u) => (u.id === editingUni.id ? { ...u, ...payload } : u));
+      updated = updated.map((u) =>
+        u.id === editingUni.id ? { ...u, ...payload } : u
+      );
       toast({
         title: "Вуз обновлен",
         status: "success",
@@ -341,7 +368,8 @@ export default function AdminUniversitiesPage() {
   };
 
   const handleResetDefaults = () => {
-    if (!confirm("Сбросить список вузов к исходному эталонному списку?")) return;
+    if (!confirm("Сбросить список вузов к исходному эталонному списку?"))
+      return;
     localStorage.removeItem("ngs_custom_universities");
     setUniversities(INITIAL_UNIVERSITIES);
     toast({
@@ -352,7 +380,8 @@ export default function AdminUniversitiesPage() {
   };
 
   const filtered = universities.filter((u) => {
-    const matchRegion = selectedRegion === "all" || u.region === selectedRegion;
+    const matchRegion =
+      selectedRegion === "all" || u.region === selectedRegion;
     const matchSearch =
       !search.trim() ||
       u.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -363,60 +392,121 @@ export default function AdminUniversitiesPage() {
 
   return (
     <Box>
-      <Flex justify="space-between" align="center" mb={6} flexWrap="wrap" gap={4}>
+      <Flex
+        justify="space-between"
+        align="center"
+        mb={6}
+        flexWrap="wrap"
+        gap={4}
+      >
         <Box>
-          <Heading size="lg" color="#002045">
+          <Heading
+            size="lg"
+            fontFamily="heading"
+            fontWeight="700"
+            color="#332B1F"
+            letterSpacing="-0.02em"
+          >
             Университеты и институты поступления
           </Heading>
-          <Text color="gray.600" fontSize="sm" mt={1}>
-            Управление каталогом мировых и локальных вузов, грантов и направлений подготовки
+          <Text color="#6B6154" fontSize="sm" mt={1}>
+            Управление каталогом мировых и локальных вузов, грантов и
+            направлений подготовки
           </Text>
         </Box>
-        <HStack spacing={3}>
-          <Button size="sm" variant="outline" onClick={handleResetDefaults}>
+        <HStack gap={2.5} flexWrap="wrap">
+          <Button
+            size="sm"
+            bg="#FFFFFF"
+            color="#6B6154"
+            border="1px solid #E7E0D2"
+            borderRadius="10px"
+            _hover={{ bg: "#F8F4EA", color: "#332B1F" }}
+            onClick={handleResetDefaults}
+          >
             Сбросить по умолчанию
           </Button>
           <Button
-            bg="#002045"
-            color="white"
-            _hover={{ bg: "#003366" }}
+            bg="#981509"
+            color="#FFFFFF"
+            borderRadius="10px"
+            px={4}
+            _hover={{ bg: "#7C1006" }}
             onClick={() => openModal()}
           >
-            <HStack spacing={2}>
-              <span className="material-symbols-outlined">add</span>
+            <Flex align="center" gap={1.5}>
+              <Box
+                as="span"
+                className="material-symbols-outlined"
+                fontSize="19px"
+              >
+                add
+              </Box>
               <Text>Добавить вуз</Text>
-            </HStack>
+            </Flex>
           </Button>
         </HStack>
       </Flex>
 
       {/* Filter and Search */}
-      <Flex gap={4} mb={6} flexWrap="wrap" align="center" justify="space-between">
-        <HStack spacing={2} overflowX="auto" pb={2}>
-          {REGIONS.map((r) => (
-            <Button
-              key={r.id}
-              size="sm"
-              rounded="xl"
-              variant={selectedRegion === r.id ? "solid" : "outline"}
-              bg={selectedRegion === r.id ? "#002045" : "transparent"}
-              color={selectedRegion === r.id ? "white" : "gray.600"}
-              borderColor={selectedRegion === r.id ? "#002045" : "gray.200"}
-              _hover={{ bg: selectedRegion === r.id ? "#001835" : "gray.50" }}
-              onClick={() => setSelectedRegion(r.id)}
-            >
-              {r.label}
-            </Button>
-          ))}
+      <Flex
+        bg="#FFFFFF"
+        p={4}
+        borderRadius="14px"
+        border="1px solid #E7E0D2"
+        gap={4}
+        mb={6}
+        flexWrap="wrap"
+        align="center"
+        justify="space-between"
+      >
+        <HStack gap={1.5} overflowX="auto">
+          {REGIONS.map((r) => {
+            const active = selectedRegion === r.id;
+            return (
+              <Button
+                key={r.id}
+                size="sm"
+                borderRadius="10px"
+                bg={active ? "#332B1F" : "transparent"}
+                color={active ? "#FFFFFF" : "#6B6154"}
+                fontWeight={active ? "600" : "500"}
+                _hover={{
+                  bg: active ? "#4A3F2F" : "#FAF9F6",
+                  color: active ? "#FFFFFF" : "#332B1F",
+                }}
+                onClick={() => setSelectedRegion(r.id)}
+                flexShrink={0}
+              >
+                {r.label}
+              </Button>
+            );
+          })}
         </HStack>
 
-        <Box w={{ base: "full", md: "260px" }}>
+        <Box w={{ base: "full", md: "270px" }} position="relative">
+          <Box
+            as="span"
+            className="material-symbols-outlined"
+            position="absolute"
+            left="12px"
+            top="50%"
+            transform="translateY(-50%)"
+            color="#938879"
+            fontSize="18px"
+            zIndex={2}
+            pointerEvents="none"
+          >
+            search
+          </Box>
           <Input
             placeholder="Поиск вуза, города, страны..."
             size="sm"
-            rounded="xl"
+            h="38px"
+            pl="38px"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            {...inputStyle}
           />
         </Box>
       </Flex>
@@ -424,98 +514,219 @@ export default function AdminUniversitiesPage() {
       {/* Grid of Universities */}
       {isLoading ? (
         <Flex justify="center" align="center" minH="300px">
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="lg" color="#981509" />
         </Flex>
       ) : filtered.length === 0 ? (
-        <Box textAlign="center" py={12} bg="white" rounded="2xl" border="1px dashed" borderColor="gray.200">
-          <Text color="gray.500" mb={3}>Университеты не найдены</Text>
-          <Button size="sm" onClick={() => openModal()}>Добавить университет</Button>
+        <Box
+          textAlign="center"
+          py={12}
+          bg="#FFFFFF"
+          borderRadius="14px"
+          border="1px dashed #D5CAB6"
+        >
+          <Text color="#6B6154" mb={3} fontSize="sm">
+            Университеты не найдены
+          </Text>
+          <Button
+            size="sm"
+            bg="#981509"
+            color="#FFFFFF"
+            borderRadius="10px"
+            _hover={{ bg: "#7C1006" }}
+            onClick={() => openModal()}
+          >
+            Добавить университет
+          </Button>
         </Box>
       ) : (
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={5}>
           {filtered.map((u) => (
             <Box
               key={u.id}
-              bg="white"
-              rounded="2xl"
-              p={6}
-              border="1px solid"
-              borderColor="gray.100"
-              boxShadow="sm"
-              _hover={{ boxShadow: "md" }}
-              transition="all 0.2s"
+              bg="#FFFFFF"
+              borderRadius="14px"
+              p={5}
+              border="1px solid #E7E0D2"
+              boxShadow="0 2px 10px -4px rgba(51, 43, 31, 0.05)"
+              _hover={{ borderColor: "#D5CAB6", transform: "translateY(-2px)" }}
+              transition="all 0.2s ease"
               display="flex"
               flexDirection="column"
             >
-              <Flex align="center" gap={3} mb={3}>
+              <Flex align="center" gap={3.5} mb={3.5}>
                 <Flex
-                  w={12}
-                  h={12}
-                  rounded="xl"
-                  bg={u.color || "#002045"}
-                  color="white"
+                  w="46px"
+                  h="46px"
+                  borderRadius="12px"
+                  bg={u.color || "#332B1F"}
+                  color="#FFFFFF"
                   align="center"
                   justify="center"
-                  fontWeight="bold"
-                  fontSize="lg"
+                  fontWeight="700"
+                  fontSize="md"
                   flexShrink={0}
                   overflow="hidden"
                 >
                   {u.logoUrl ? (
-                    <img src={u.logoUrl} alt={u.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <img
+                      src={u.logoUrl}
+                      alt={u.name}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
                   ) : (
                     u.logoLetter || u.name.charAt(0)
                   )}
                 </Flex>
-                <Box flex={1}>
-                  <Heading size="sm" color="#002045" lineHeight="1.3">
+                <Box flex={1} minW={0}>
+                  <Heading
+                    size="sm"
+                    fontFamily="heading"
+                    fontWeight="700"
+                    color="#332B1F"
+                    lineHeight="1.3"
+                  >
                     {u.name}
                   </Heading>
-                  <Text fontSize="xs" color="gray.500">
-                    📍 {u.city}, {u.country}
-                  </Text>
+                  <Flex align="center" gap={1} mt={0.5} color="#938879">
+                    <Box
+                      as="span"
+                      className="material-symbols-outlined"
+                      fontSize="14px"
+                    >
+                      location_on
+                    </Box>
+                    <Text fontSize="xs" truncate>
+                      {u.city ? `${u.city}, ` : ""}
+                      {u.country}
+                    </Text>
+                  </Flex>
                 </Box>
               </Flex>
 
-              <HStack spacing={2} mb={3} wrap="wrap">
+              <HStack gap={2} mb={3} wrap="wrap">
                 {u.ranking && (
-                  <Badge bg="blue.50" color="blue.700" fontSize="xs" px={2} py={0.5} rounded="md">
+                  <Badge
+                    bg="#F3EAD6"
+                    color="#332B1F"
+                    fontSize="11px"
+                    fontWeight="600"
+                    px={2.5}
+                    py={0.5}
+                    borderRadius="6px"
+                  >
                     {u.ranking}
                   </Badge>
                 )}
                 {u.graduates && (
-                  <Badge bg="green.50" color="green.700" fontSize="xs" px={2} py={0.5} rounded="md">
-                    🎓 {u.graduates}
+                  <Badge
+                    bg="#EEF7F2"
+                    color="#1F6E43"
+                    border="1px solid #C6E6D4"
+                    fontSize="11px"
+                    fontWeight="600"
+                    px={2.5}
+                    py={0.5}
+                    borderRadius="6px"
+                    display="inline-flex"
+                    alignItems="center"
+                    gap={1}
+                  >
+                    <Box
+                      as="span"
+                      className="material-symbols-outlined"
+                      fontSize="13px"
+                    >
+                      school
+                    </Box>
+                    {u.graduates}
                   </Badge>
                 )}
               </HStack>
 
               {u.scholarship && (
-                <Box p={2.5} bg="yellow.50" border="1px solid" borderColor="yellow.200" rounded="lg" mb={3}>
-                  <Text fontSize="11px" fontWeight="bold" color="yellow.900">
-                    💰 Стипендия: {u.scholarship}
+                <Flex
+                  align="center"
+                  gap={2}
+                  p={2.5}
+                  bg="#FDF6E9"
+                  border="1px solid #EED8AE"
+                  borderRadius="10px"
+                  mb={3}
+                >
+                  <Box
+                    as="span"
+                    className="material-symbols-outlined"
+                    fontSize="16px"
+                    color="#9A5B13"
+                    flexShrink={0}
+                  >
+                    workspace_premium
+                  </Box>
+                  <Text fontSize="11px" fontWeight="600" color="#9A5B13">
+                    Стипендия: {u.scholarship}
                   </Text>
-                </Box>
+                </Flex>
               )}
 
               <Box mb={4} flex={1}>
-                <Text fontSize="xs" color="gray.400" mb={1} fontWeight="medium">
-                  Специальности:
+                <Text
+                  fontSize="11px"
+                  color="#938879"
+                  mb={1.5}
+                  fontWeight="600"
+                  textTransform="uppercase"
+                  letterSpacing="0.05em"
+                >
+                  Специальности
                 </Text>
-                <HStack spacing={1} wrap="wrap">
+                <HStack gap={1.5} wrap="wrap">
                   {(Array.isArray(u.majors) ? u.majors : []).map((m, idx) => (
-                    <Badge key={idx} variant="outline" colorScheme="gray" fontSize="10px">
+                    <Badge
+                      key={idx}
+                      bg="#FAF9F6"
+                      color="#6B6154"
+                      border="1px solid #E7E0D2"
+                      borderRadius="6px"
+                      px={2}
+                      py={0.5}
+                      fontSize="10px"
+                      fontWeight="500"
+                    >
                       {m}
                     </Badge>
                   ))}
                 </HStack>
               </Box>
 
-              <Flex justify="space-between" align="center" pt={3} borderTop="1px solid" borderColor="gray.100">
-                <Button size="xs" variant="ghost" colorScheme="blue" onClick={() => openModal(u)}>
+              <Flex
+                justify="space-between"
+                align="center"
+                pt={3}
+                borderTop="1px solid #F3EAD6"
+              >
+                <Button
+                  size="xs"
+                  bg="#FFFFFF"
+                  color="#332B1F"
+                  border="1px solid #E7E0D2"
+                  borderRadius="8px"
+                  _hover={{ bg: "#F3EAD6" }}
+                  onClick={() => openModal(u)}
+                >
                   Редактировать
                 </Button>
-                <Button size="xs" variant="ghost" color="red.500" _hover={{ bg: "red.50" }} onClick={() => handleDelete(u.id, u.name)}>
+                <Button
+                  size="xs"
+                  bg="transparent"
+                  color="#981509"
+                  borderRadius="8px"
+                  _hover={{ bg: "#FBF1F0" }}
+                  onClick={() => handleDelete(u.id, u.name)}
+                >
                   Удалить
                 </Button>
               </Flex>
@@ -529,7 +740,8 @@ export default function AdminUniversitiesPage() {
         <Box
           position="fixed"
           inset={0}
-          bg="rgba(0,0,0,0.5)"
+          bg="rgba(51, 43, 31, 0.48)"
+          backdropFilter="blur(4px)"
           zIndex={100}
           display="flex"
           alignItems="center"
@@ -538,180 +750,247 @@ export default function AdminUniversitiesPage() {
           onClick={closeModal}
         >
           <Box
-            bg="white"
-            rounded="2xl"
+            bg="#FFFFFF"
+            borderRadius="16px"
+            border="1px solid #E7E0D2"
             maxW="560px"
             w="full"
-            p={6}
-            boxShadow="2xl"
+            boxShadow="0 24px 60px -15px rgba(51, 43, 31, 0.28)"
             maxH="90vh"
             overflowY="auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <Flex justify="space-between" align="center" mb={6}>
-              <Heading size="md" color="#002045">
-                {editingUni ? "Редактировать университет" : "Добавить университет"}
-              </Heading>
-              <Button size="sm" variant="ghost" onClick={closeModal}>✕</Button>
-            </Flex>
+            <Box h="4px" w="full" bg="#981509" />
+            <Box p={6}>
+              <Flex justify="space-between" align="center" mb={6}>
+                <Heading
+                  size="md"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
+                >
+                  {editingUni
+                    ? "Редактировать университет"
+                    : "Добавить университет"}
+                </Heading>
+                <Button
+                  size="xs"
+                  bg="#FAF9F6"
+                  color="#6B6154"
+                  border="1px solid #E7E0D2"
+                  borderRadius="8px"
+                  _hover={{ bg: "#F3EAD6", color: "#332B1F" }}
+                  onClick={closeModal}
+                  px={2}
+                >
+                  <Box
+                    as="span"
+                    className="material-symbols-outlined"
+                    fontSize="16px"
+                  >
+                    close
+                  </Box>
+                </Button>
+              </Flex>
 
-            <form onSubmit={handleSubmit}>
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Название университета / института *
-                </Text>
-                <Input
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Harvard University"
-                />
-              </Box>
-
-              <Flex gap={4} mb={4}>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Страна *
+              <form onSubmit={handleSubmit}>
+                <Box mb={4}>
+                  <Text {...labelStyle}>
+                    Название университета / института{" "}
+                    <Box as="span" color="#981509">*</Box>
                   </Text>
                   <Input
                     required
-                    value={formData.country}
-                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                    placeholder="США"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    placeholder="Harvard University"
+                    {...inputStyle}
                   />
                 </Box>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Город
+
+                <Flex gap={4} mb={4}>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>
+                      Страна <Box as="span" color="#981509">*</Box>
+                    </Text>
+                    <Input
+                      required
+                      value={formData.country}
+                      onChange={(e) =>
+                        setFormData({ ...formData, country: e.target.value })
+                      }
+                      placeholder="США"
+                      {...inputStyle}
+                    />
+                  </Box>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Город</Text>
+                    <Input
+                      value={formData.city}
+                      onChange={(e) =>
+                        setFormData({ ...formData, city: e.target.value })
+                      }
+                      placeholder="Кембридж, Массачусетс"
+                      {...inputStyle}
+                    />
+                  </Box>
+                </Flex>
+
+                <Flex gap={4} mb={4}>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Регион</Text>
+                    <select
+                      style={{
+                        width: "100%",
+                        height: "40px",
+                        padding: "0 12px",
+                        borderRadius: "10px",
+                        border: "1px solid #E7E0D2",
+                        background: "#FAF9F6",
+                        fontSize: "14px",
+                        color: "#332B1F",
+                        outline: "none",
+                      }}
+                      value={formData.region}
+                      onChange={(e) =>
+                        setFormData({ ...formData, region: e.target.value })
+                      }
+                    >
+                      <option value="usa">США</option>
+                      <option value="europe">Великобритания и Европа</option>
+                      <option value="asia">Азия и Сингапур</option>
+                      <option value="uzbekistan">Узбекистан</option>
+                    </select>
+                  </Box>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Рейтинг (QS / Times)</Text>
+                    <Input
+                      value={formData.ranking}
+                      onChange={(e) =>
+                        setFormData({ ...formData, ranking: e.target.value })
+                      }
+                      placeholder="QS #4 в мире"
+                      {...inputStyle}
+                    />
+                  </Box>
+                </Flex>
+
+                <Box mb={4}>
+                  <Text {...labelStyle}>
+                    Направления / Специальности (через запятую)
                   </Text>
                   <Input
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="Кембридж, Массачусетс"
+                    value={formData.majors}
+                    onChange={(e) =>
+                      setFormData({ ...formData, majors: e.target.value })
+                    }
+                    placeholder="Computer Science, Economics, Applied Mathematics"
+                    {...inputStyle}
                   />
                 </Box>
-              </Flex>
 
-              <Flex gap={4} mb={4}>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Регион
-                  </Text>
-                  <select
-                    style={{
-                      width: "100%",
-                      height: "40px",
-                      padding: "0 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #CBD5E1",
-                      background: "#fff",
-                      fontSize: "14px",
-                      color: "#1E293B",
-                      outline: "none",
-                    }}
-                    value={formData.region}
-                    onChange={(e) => setFormData({ ...formData, region: e.target.value })}
+                <Flex gap={4} mb={4}>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Стипендия / Грант</Text>
+                    <Input
+                      value={formData.scholarship}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          scholarship: e.target.value,
+                        })
+                      }
+                      placeholder="Full Ride ($82,000/год)"
+                      {...inputStyle}
+                    />
+                  </Box>
+                  <Box w="140px">
+                    <Text {...labelStyle}>Выпускники</Text>
+                    <Input
+                      value={formData.graduates}
+                      onChange={(e) =>
+                        setFormData({ ...formData, graduates: e.target.value })
+                      }
+                      placeholder="3 выпускника"
+                      {...inputStyle}
+                    />
+                  </Box>
+                </Flex>
+
+                <Flex gap={4} mb={6}>
+                  <Box w="110px">
+                    <Text {...labelStyle}>Буква лого</Text>
+                    <Input
+                      value={formData.logoLetter}
+                      onChange={(e) =>
+                        setFormData({ ...formData, logoLetter: e.target.value })
+                      }
+                      placeholder="H"
+                      {...inputStyle}
+                    />
+                  </Box>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>URL логотипа (опционально)</Text>
+                    <Input
+                      value={formData.logoUrl}
+                      onChange={(e) =>
+                        setFormData({ ...formData, logoUrl: e.target.value })
+                      }
+                      placeholder="https://... или /images/..."
+                      {...inputStyle}
+                    />
+                  </Box>
+                  <Box w="90px">
+                    <Text {...labelStyle}>Цвет</Text>
+                    <Input
+                      type="color"
+                      value={formData.color}
+                      onChange={(e) =>
+                        setFormData({ ...formData, color: e.target.value })
+                      }
+                      h="40px"
+                      p={1}
+                      cursor="pointer"
+                      {...inputStyle}
+                    />
+                  </Box>
+                </Flex>
+
+                <Flex
+                  justify="flex-end"
+                  gap={3}
+                  pt={4}
+                  borderTop="1px solid #E7E0D2"
+                >
+                  <Button
+                    bg="#FFFFFF"
+                    color="#6B6154"
+                    border="1px solid #E7E0D2"
+                    borderRadius="10px"
+                    _hover={{ bg: "#FAF9F6", color: "#332B1F" }}
+                    onClick={closeModal}
                   >
-                    <option value="usa">США</option>
-                    <option value="europe">Великобритания и Европа</option>
-                    <option value="asia">Азия и Сингапур</option>
-                    <option value="uzbekistan">Узбекистан</option>
-                  </select>
-                </Box>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Рейтинг (QS / Times)
-                  </Text>
-                  <Input
-                    value={formData.ranking}
-                    onChange={(e) => setFormData({ ...formData, ranking: e.target.value })}
-                    placeholder="QS #4 в мире"
-                  />
-                </Box>
-              </Flex>
-
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Направления / Специальности (через запятую)
-                </Text>
-                <Input
-                  value={formData.majors}
-                  onChange={(e) => setFormData({ ...formData, majors: e.target.value })}
-                  placeholder="Computer Science, Economics, Applied Mathematics"
-                />
-              </Box>
-
-              <Flex gap={4} mb={4}>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Стипендия / Грант
-                  </Text>
-                  <Input
-                    value={formData.scholarship}
-                    onChange={(e) => setFormData({ ...formData, scholarship: e.target.value })}
-                    placeholder="Full Ride ($82,000/год)"
-                  />
-                </Box>
-                <Box w="140px">
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Выпускники
-                  </Text>
-                  <Input
-                    value={formData.graduates}
-                    onChange={(e) => setFormData({ ...formData, graduates: e.target.value })}
-                    placeholder="3 выпускника"
-                  />
-                </Box>
-              </Flex>
-
-              <Flex gap={4} mb={6}>
-                <Box w="120px">
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Буква лого
-                  </Text>
-                  <Input
-                    value={formData.logoLetter}
-                    onChange={(e) => setFormData({ ...formData, logoLetter: e.target.value })}
-                    placeholder="H"
-                  />
-                </Box>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    URL фото или логотипа (опционально)
-                  </Text>
-                  <Input
-                    value={formData.logoUrl}
-                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
-                    placeholder="https://... или /images/..."
-                  />
-                </Box>
-                <Box w="100px">
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Цвет
-                  </Text>
-                  <Input
-                    type="color"
-                    value={formData.color}
-                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    h="40px"
-                    p={1}
-                    cursor="pointer"
-                  />
-                </Box>
-              </Flex>
-
-              <Flex justify="flex-end" gap={3}>
-                <Button variant="ghost" onClick={closeModal}>Отмена</Button>
-                <Button type="submit" bg="#002045" color="white" _hover={{ bg: "#003366" }}>
-                  {editingUni ? "Сохранить" : "Добавить"}
-                </Button>
-              </Flex>
-            </form>
+                    Отмена
+                  </Button>
+                  <Button
+                    type="submit"
+                    bg="#981509"
+                    color="#FFFFFF"
+                    borderRadius="10px"
+                    _hover={{ bg: "#7C1006" }}
+                  >
+                    {editingUni ? "Сохранить" : "Добавить"}
+                  </Button>
+                </Flex>
+              </form>
+            </Box>
           </Box>
         </Box>
       )}
 
-      <AdminToast toast={toastData} />
+      <AdminToast toastData={toastData} />
     </Box>
   );
 }

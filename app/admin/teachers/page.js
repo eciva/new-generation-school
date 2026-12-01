@@ -130,6 +130,26 @@ const INITIAL_TEACHERS = [
   },
 ];
 
+const inputStyle = {
+  bg: "#FAF9F6",
+  border: "1px solid #E7E0D2",
+  borderRadius: "10px",
+  color: "#332B1F",
+  _placeholder: { color: "#938879" },
+  _focus: { borderColor: "#332B1F", bg: "#FFFFFF", outline: "none" },
+};
+
+const labelStyle = {
+  as: "label",
+  display: "block",
+  fontSize: "xs",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  color: "#6B6154",
+  mb: 1.5,
+};
+
 export default function AdminTeachersPage() {
   const [teachers, setTeachers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -178,7 +198,9 @@ export default function AdminTeachersPage() {
         return;
       }
     } catch (error) {
-      console.warn("Backend teachers endpoint offline or 404, using cached/fallback faculty.");
+      console.warn(
+        "Backend teachers endpoint offline or 404, using cached/fallback faculty."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -239,7 +261,6 @@ export default function AdminTeachersPage() {
         });
       }
     } catch (err) {
-      // If remote upload endpoint fails, read as Data URL for instant preview & persistence
       const reader = new FileReader();
       reader.onload = (event) => {
         if (event.target?.result) {
@@ -274,11 +295,12 @@ export default function AdminTeachersPage() {
       let updatedList = [...teachers];
 
       if (editingTeacher) {
-        // Try backend
         try {
           await teachersService.updateTeacher(editingTeacher.id, formData);
         } catch (err) {
-          console.warn("Backend update skipped/failed, updating client state.");
+          console.warn(
+            "Backend update skipped/failed, updating client state."
+          );
         }
         updatedList = updatedList.map((t) =>
           t.id === editingTeacher.id ? { ...t, ...formData } : t
@@ -295,7 +317,9 @@ export default function AdminTeachersPage() {
           const res = await teachersService.createTeacher(formData);
           if (res?.data?.id) newTeacher.id = res.data.id;
         } catch (err) {
-          console.warn("Backend create skipped/failed, updating client state.");
+          console.warn(
+            "Backend create skipped/failed, updating client state."
+          );
         }
         updatedList.push(newTeacher);
         toast({
@@ -311,7 +335,8 @@ export default function AdminTeachersPage() {
     } catch (error) {
       toast({
         title: "Ошибка сохранения",
-        description: error.response?.data?.message || "Произошла ошибка при сохранении",
+        description:
+          error.response?.data?.message || "Произошла ошибка при сохранении",
         status: "error",
         duration: 4000,
       });
@@ -321,7 +346,12 @@ export default function AdminTeachersPage() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Вы уверены, что хотите удалить преподавателя "${name}"?`)) return;
+    if (
+      !window.confirm(
+        `Вы уверены, что хотите удалить преподавателя "${name}"?`
+      )
+    )
+      return;
 
     try {
       try {
@@ -358,47 +388,77 @@ export default function AdminTeachersPage() {
 
   return (
     <Box>
-      <Flex justify="space-between" align="center" mb={6} flexWrap="wrap" gap={4}>
+      <Flex
+        justify="space-between"
+        align="center"
+        mb={6}
+        flexWrap="wrap"
+        gap={4}
+      >
         <Box>
-          <Heading size="lg" color="#002045">Педагогический состав</Heading>
-          <Text color="gray.600" fontSize="sm" mt={1}>
-            Управление преподавателями школы, квалификацией, фотографиями и кафедрами
+          <Heading
+            size="lg"
+            fontFamily="heading"
+            fontWeight="700"
+            color="#332B1F"
+            letterSpacing="-0.02em"
+          >
+            Педагогический состав
+          </Heading>
+          <Text color="#6B6154" fontSize="sm" mt={1}>
+            Управление преподавателями школы, квалификацией, фотографиями и
+            кафедрами
           </Text>
         </Box>
         <Button
-          bg="#002045"
-          color="white"
-          _hover={{ bg: "#003366" }}
+          bg="#981509"
+          color="#FFFFFF"
+          borderRadius="10px"
+          px={4}
+          _hover={{ bg: "#7C1006" }}
           onClick={() => openModal()}
         >
-          <HStack spacing={2}>
-            <span className="material-symbols-outlined">add</span>
+          <Flex align="center" gap={1.5}>
+            <Box
+              as="span"
+              className="material-symbols-outlined"
+              fontSize="19px"
+            >
+              add
+            </Box>
             <Text>Добавить учителя</Text>
-          </HStack>
+          </Flex>
         </Button>
       </Flex>
 
       {isLoading ? (
         <Flex justify="center" align="center" minH="300px">
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="lg" color="#981509" />
         </Flex>
       ) : (
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3, xl: 4 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3, xl: 4 }} gap={5}>
           {teachers.map((teacher) => (
             <Box
               key={teacher.id}
-              bg="white"
-              rounded="2xl"
-              border="1px solid"
-              borderColor="gray.100"
+              bg="#FFFFFF"
+              borderRadius="14px"
+              border="1px solid #E7E0D2"
               overflow="hidden"
-              boxShadow="sm"
-              _hover={{ boxShadow: "md", transform: "translateY(-2px)" }}
-              transition="all 0.2s"
+              boxShadow="0 2px 10px -4px rgba(51, 43, 31, 0.05)"
+              _hover={{
+                borderColor: "#D5CAB6",
+                transform: "translateY(-2px)",
+              }}
+              transition="all 0.2s ease"
               display="flex"
               flexDirection="column"
             >
-              <Box position="relative" h="240px" bg="gray.100" overflow="hidden">
+              <Box
+                position="relative"
+                h="230px"
+                bg="#F8F4EA"
+                overflow="hidden"
+              >
                 <img
                   src={resolveImage(teacher.imageUrl)}
                   alt={teacher.name}
@@ -416,14 +476,15 @@ export default function AdminTeachersPage() {
                   position="absolute"
                   top={3}
                   right={3}
-                  bg="white"
+                  bg="rgba(255, 255, 255, 0.94)"
+                  border="1px solid #E7E0D2"
                   px={2.5}
-                  py={1}
-                  rounded="full"
+                  py={0.5}
+                  borderRadius="full"
                   fontSize="xs"
-                  fontWeight="bold"
-                  color="#002045"
-                  boxShadow="sm"
+                  fontWeight="700"
+                  color="#332B1F"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   #{teacher.order || 0}
                 </Box>
@@ -432,50 +493,84 @@ export default function AdminTeachersPage() {
               <Box p={5} flex={1} display="flex" flexDirection="column">
                 <Badge
                   alignSelf="flex-start"
-                  mb={2}
-                  bg="blue.50"
-                  color="blue.700"
-                  fontSize="xs"
-                  px={2}
+                  mb={2.5}
+                  bg="#F3EAD6"
+                  color="#332B1F"
+                  fontSize="11px"
+                  fontWeight="600"
+                  px={2.5}
                   py={0.5}
-                  rounded="md"
+                  borderRadius="6px"
                 >
-                  {DEPARTMENTS.find((d) => d.id === teacher.department)?.label || teacher.department}
+                  {DEPARTMENTS.find((d) => d.id === teacher.department)
+                    ?.label || teacher.department}
                 </Badge>
 
-                <Heading size="md" color="#002045" mb={1} lineHeight="1.3">
+                <Heading
+                  size="sm"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
+                  mb={1}
+                  lineHeight="1.3"
+                >
                   {teacher.name}
                 </Heading>
 
-                <Text fontSize="sm" fontWeight="semibold" color="blue.600" mb={2}>
+                <Text
+                  fontSize="xs"
+                  fontWeight="600"
+                  color="#981509"
+                  mb={1.5}
+                >
                   {teacher.subject}
                 </Text>
 
                 {teacher.role && (
-                  <Text fontSize="xs" fontWeight="medium" color="gray.500" mb={3}>
+                  <Text
+                    fontSize="xs"
+                    fontWeight="500"
+                    color="#938879"
+                    mb={2.5}
+                  >
                     {teacher.role}
                   </Text>
                 )}
 
-                <Text fontSize="xs" color="gray.600" noOfLines={3} mb={4} flex={1}>
+                <Text
+                  fontSize="xs"
+                  color="#6B6154"
+                  lineClamp={3}
+                  lineHeight="1.55"
+                  mb={4}
+                  flex={1}
+                >
                   {teacher.desc || "Описание отсутствует"}
                 </Text>
 
-                <Flex justify="space-between" align="center" pt={3} borderTop="1px solid" borderColor="gray.100">
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  pt={3}
+                  borderTop="1px solid #F3EAD6"
+                >
                   <Button
-                    size="sm"
-                    variant="ghost"
-                    colorScheme="blue"
+                    size="xs"
+                    bg="#FFFFFF"
+                    color="#332B1F"
+                    border="1px solid #E7E0D2"
+                    borderRadius="8px"
+                    _hover={{ bg: "#F3EAD6" }}
                     onClick={() => openModal(teacher)}
                   >
                     Редактировать
                   </Button>
                   <Button
-                    size="sm"
-                    variant="ghost"
-                    colorScheme="red"
-                    color="red.500"
-                    _hover={{ bg: "red.50" }}
+                    size="xs"
+                    bg="transparent"
+                    color="#981509"
+                    borderRadius="8px"
+                    _hover={{ bg: "#FBF1F0" }}
                     onClick={() => handleDelete(teacher.id, teacher.name)}
                   >
                     Удалить
@@ -492,7 +587,8 @@ export default function AdminTeachersPage() {
         <Box
           position="fixed"
           inset={0}
-          bg="rgba(0, 0, 0, 0.5)"
+          bg="rgba(51, 43, 31, 0.48)"
+          backdropFilter="blur(4px)"
           zIndex={100}
           display="flex"
           alignItems="center"
@@ -501,209 +597,279 @@ export default function AdminTeachersPage() {
           onClick={closeModal}
         >
           <Box
-            bg="white"
-            rounded="2xl"
+            bg="#FFFFFF"
+            borderRadius="16px"
+            border="1px solid #E7E0D2"
             maxW="600px"
             w="full"
-            p={6}
-            boxShadow="2xl"
+            boxShadow="0 24px 60px -15px rgba(51, 43, 31, 0.28)"
             maxH="90vh"
             overflowY="auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <Flex justify="space-between" align="center" mb={6}>
-              <Heading size="md" color="#002045">
-                {editingTeacher ? "Редактировать преподавателя" : "Добавить преподавателя"}
-              </Heading>
-              <Button size="sm" variant="ghost" onClick={closeModal}>
-                ✕
-              </Button>
-            </Flex>
-
-            <form onSubmit={handleSubmit}>
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  ФИО преподавателя *
-                </Text>
-                <Input
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Галина Алексеевна"
-                />
-              </Box>
-
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Предмет / Направление *
-                </Text>
-                <Input
-                  required
-                  value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="Математика и логика"
-                />
-              </Box>
-
-              <Flex gap={4} mb={4}>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Кафедра
-                  </Text>
-                  <select
-                    style={{
-                      width: "100%",
-                      height: "40px",
-                      padding: "0 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #CBD5E1",
-                      background: "#fff",
-                      fontSize: "14px",
-                      color: "#1E293B",
-                      outline: "none",
-                    }}
-                    value={formData.department}
-                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+            <Box h="4px" w="full" bg="#981509" />
+            <Box p={6}>
+              <Flex justify="space-between" align="center" mb={6}>
+                <Heading
+                  size="md"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
+                >
+                  {editingTeacher
+                    ? "Редактировать преподавателя"
+                    : "Добавить преподавателя"}
+                </Heading>
+                <Button
+                  size="xs"
+                  bg="#FAF9F6"
+                  color="#6B6154"
+                  border="1px solid #E7E0D2"
+                  borderRadius="8px"
+                  _hover={{ bg: "#F3EAD6", color: "#332B1F" }}
+                  onClick={closeModal}
+                  px={2}
+                >
+                  <Box
+                    as="span"
+                    className="material-symbols-outlined"
+                    fontSize="16px"
                   >
-                    {DEPARTMENTS.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.label}
-                      </option>
-                    ))}
-                  </select>
-                </Box>
-
-                <Box w="120px">
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Порядок
-                  </Text>
-                  <Input
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData({ ...formData, order: Number(e.target.value) })}
-                  />
-                </Box>
+                    close
+                  </Box>
+                </Button>
               </Flex>
 
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Должность / Звание
-                </Text>
-                <Input
-                  value={formData.role}
-                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                  placeholder="Учредитель и директор / Зав. кафедры"
-                />
-              </Box>
+              <form onSubmit={handleSubmit}>
+                <Box mb={4}>
+                  <Text {...labelStyle}>
+                    ФИО преподавателя <Box as="span" color="#981509">*</Box>
+                  </Text>
+                  <Input
+                    required
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    placeholder="Галина Алексеевна"
+                    {...inputStyle}
+                  />
+                </Box>
 
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Фотография преподавателя
-                </Text>
-                <Flex gap={3} align="center" mb={2}>
-                  <Box
-                    w="56px"
-                    h="56px"
-                    rounded="lg"
-                    overflow="hidden"
-                    bg="gray.100"
-                    border="1px solid"
-                    borderColor="gray.200"
-                    flexShrink={0}
-                  >
-                    <img
-                      src={resolveImage(formData.imageUrl)}
-                      alt="Превью"
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                      onError={(e) => {
-                        e.currentTarget.src = "/images/teachers/galina.jpg";
+                <Box mb={4}>
+                  <Text {...labelStyle}>
+                    Предмет / Направление <Box as="span" color="#981509">*</Box>
+                  </Text>
+                  <Input
+                    required
+                    value={formData.subject}
+                    onChange={(e) =>
+                      setFormData({ ...formData, subject: e.target.value })
+                    }
+                    placeholder="Математика и логика"
+                    {...inputStyle}
+                  />
+                </Box>
+
+                <Flex gap={4} mb={4}>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Кафедра</Text>
+                    <select
+                      style={{
+                        width: "100%",
+                        height: "40px",
+                        padding: "0 12px",
+                        borderRadius: "10px",
+                        border: "1px solid #E7E0D2",
+                        background: "#FAF9F6",
+                        fontSize: "14px",
+                        color: "#332B1F",
+                        outline: "none",
                       }}
-                    />
+                      value={formData.department}
+                      onChange={(e) =>
+                        setFormData({ ...formData, department: e.target.value })
+                      }
+                    >
+                      {DEPARTMENTS.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
                   </Box>
 
-                  <Input
-                    flex={1}
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    placeholder="/images/teachers/galina.jpg или ссылка"
-                    size="sm"
-                  />
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    isLoading={uploadingImage}
-                  >
-                    Загрузить
-                  </Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: "none" }}
-                    onChange={handleImageUpload}
-                  />
+                  <Box w="120px">
+                    <Text {...labelStyle}>Порядок</Text>
+                    <Input
+                      type="number"
+                      value={formData.order}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          order: Number(e.target.value),
+                        })
+                      }
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                      {...inputStyle}
+                    />
+                  </Box>
                 </Flex>
 
-                <Text fontSize="xs" color="gray.500" mb={1}>
-                  Быстрый выбор фото:
-                </Text>
-                <HStack spacing={2} wrap="wrap">
-                  {[
-                    { label: "Галина", url: "/images/teachers/galina.jpg" },
-                    { label: "Диляфруз", url: "/images/teachers/dilafruz.jpg" },
-                    { label: "Нигора", url: "/images/teachers/nigora.jpg" },
-                    { label: "Альбина", url: "/images/teachers/albina.jpg" },
-                    { label: "IT / Робототехника", url: "/images/programs/high.jpg" },
-                    { label: "Физика", url: "/images/programs/middle.jpg" },
-                  ].map((preset) => (
-                    <Button
-                      key={preset.url}
-                      size="xs"
-                      variant="ghost"
-                      bg="gray.100"
-                      _hover={{ bg: "gray.200" }}
-                      onClick={() => setFormData({ ...formData, imageUrl: preset.url })}
+                <Box mb={4}>
+                  <Text {...labelStyle}>Должность / Звание</Text>
+                  <Input
+                    value={formData.role}
+                    onChange={(e) =>
+                      setFormData({ ...formData, role: e.target.value })
+                    }
+                    placeholder="Учредитель и директор / Зав. кафедры"
+                    {...inputStyle}
+                  />
+                </Box>
+
+                <Box mb={4}>
+                  <Text {...labelStyle}>Фотография преподавателя</Text>
+                  <Flex gap={3} align="center" mb={2.5}>
+                    <Box
+                      w="52px"
+                      h="52px"
+                      borderRadius="10px"
+                      overflow="hidden"
+                      bg="#F8F4EA"
+                      border="1px solid #E7E0D2"
+                      flexShrink={0}
                     >
-                      {preset.label}
+                      <img
+                        src={resolveImage(formData.imageUrl)}
+                        alt="Превью"
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/teachers/galina.jpg";
+                        }}
+                      />
+                    </Box>
+
+                    <Input
+                      flex={1}
+                      value={formData.imageUrl}
+                      onChange={(e) =>
+                        setFormData({ ...formData, imageUrl: e.target.value })
+                      }
+                      placeholder="/images/teachers/galina.jpg или ссылка"
+                      size="sm"
+                      h="38px"
+                      {...inputStyle}
+                    />
+
+                    <Button
+                      size="sm"
+                      bg="#FFFFFF"
+                      color="#332B1F"
+                      border="1px solid #E7E0D2"
+                      borderRadius="10px"
+                      _hover={{ bg: "#F3EAD6" }}
+                      onClick={() => fileInputRef.current?.click()}
+                      loading={uploadingImage}
+                    >
+                      Загрузить
                     </Button>
-                  ))}
-                </HStack>
-              </Box>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={handleImageUpload}
+                    />
+                  </Flex>
 
-              <Box mb={6}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Биография и достижения
-                </Text>
-                <Textarea
-                  rows={4}
-                  value={formData.desc}
-                  onChange={(e) => setFormData({ ...formData, desc: e.target.value })}
-                  placeholder="Стаж, награды, педагогический опыт, авторские программы..."
-                />
-              </Box>
+                  <Text fontSize="xs" color="#938879" mb={1.5}>
+                    Быстрый выбор фото:
+                  </Text>
+                  <HStack gap={1.5} wrap="wrap">
+                    {[
+                      { label: "Галина", url: "/images/teachers/galina.jpg" },
+                      {
+                        label: "Диляфруз",
+                        url: "/images/teachers/dilafruz.jpg",
+                      },
+                      { label: "Нигора", url: "/images/teachers/nigora.jpg" },
+                      { label: "Альбина", url: "/images/teachers/albina.jpg" },
+                      {
+                        label: "IT / Робототехника",
+                        url: "/images/programs/high.jpg",
+                      },
+                      { label: "Физика", url: "/images/programs/middle.jpg" },
+                    ].map((preset) => (
+                      <Button
+                        key={preset.url}
+                        size="xs"
+                        bg="#F8F4EA"
+                        color="#332B1F"
+                        border="1px solid #E7E0D2"
+                        borderRadius="8px"
+                        _hover={{ bg: "#F3EAD6" }}
+                        onClick={() =>
+                          setFormData({ ...formData, imageUrl: preset.url })
+                        }
+                      >
+                        {preset.label}
+                      </Button>
+                    ))}
+                  </HStack>
+                </Box>
 
-              <Flex justify="flex-end" gap={3}>
-                <Button variant="ghost" onClick={closeModal}>
-                  Отмена
-                </Button>
-                <Button
-                  type="submit"
-                  bg="#002045"
-                  color="white"
-                  _hover={{ bg: "#003366" }}
-                  isLoading={isSubmitting}
+                <Box mb={6}>
+                  <Text {...labelStyle}>Биография и достижения</Text>
+                  <Textarea
+                    rows={4}
+                    value={formData.desc}
+                    onChange={(e) =>
+                      setFormData({ ...formData, desc: e.target.value })
+                    }
+                    placeholder="Стаж, награды, педагогический опыт, авторские программы..."
+                    {...inputStyle}
+                  />
+                </Box>
+
+                <Flex
+                  justify="flex-end"
+                  gap={3}
+                  pt={4}
+                  borderTop="1px solid #E7E0D2"
                 >
-                  {editingTeacher ? "Сохранить изменения" : "Создать"}
-                </Button>
-              </Flex>
-            </form>
+                  <Button
+                    bg="#FFFFFF"
+                    color="#6B6154"
+                    border="1px solid #E7E0D2"
+                    borderRadius="10px"
+                    _hover={{ bg: "#FAF9F6", color: "#332B1F" }}
+                    onClick={closeModal}
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    type="submit"
+                    bg="#981509"
+                    color="#FFFFFF"
+                    borderRadius="10px"
+                    _hover={{ bg: "#7C1006" }}
+                    loading={isSubmitting}
+                  >
+                    {editingTeacher ? "Сохранить изменения" : "Создать"}
+                  </Button>
+                </Flex>
+              </form>
+            </Box>
           </Box>
         </Box>
       )}
 
-      <AdminToast toast={toastData} />
+      <AdminToast toastData={toastData} />
     </Box>
   );
 }

@@ -28,6 +28,26 @@ const CATEGORIES = [
 
 const INITIAL_GALLERY = [];
 
+const inputStyle = {
+  bg: "#FAF9F6",
+  border: "1px solid #E7E0D2",
+  borderRadius: "10px",
+  color: "#332B1F",
+  _placeholder: { color: "#938879" },
+  _focus: { borderColor: "#332B1F", bg: "#FFFFFF", outline: "none" },
+};
+
+const labelStyle = {
+  as: "label",
+  display: "block",
+  fontSize: "xs",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  color: "#6B6154",
+  mb: 1.5,
+};
+
 export default function AdminGalleryPage() {
   const [items, setItems] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -56,7 +76,13 @@ export default function AdminGalleryPage() {
         const stored = localStorage.getItem("ngs_custom_gallery");
         if (stored) {
           const parsed = JSON.parse(stored);
-          const hasMocks = Array.isArray(parsed) && parsed.some(it => it.url?.includes("mixkit") || it.url?.includes("/images/programs/"));
+          const hasMocks =
+            Array.isArray(parsed) &&
+            parsed.some(
+              (it) =>
+                it.url?.includes("mixkit") ||
+                it.url?.includes("/images/programs/")
+            );
           if (!hasMocks && Array.isArray(parsed)) return parsed;
           localStorage.removeItem("ngs_custom_gallery");
         }
@@ -83,7 +109,9 @@ export default function AdminGalleryPage() {
         return;
       }
     } catch (error) {
-      console.warn("Backend gallery endpoint offline/404, using cached/fallback gallery.");
+      console.warn(
+        "Backend gallery endpoint offline/404, using cached/fallback gallery."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -150,7 +178,6 @@ export default function AdminGalleryPage() {
         });
       }
     } catch (err) {
-      // FileReader fallback for preview & persistence
       const reader = new FileReader();
       reader.onload = (event) => {
         if (event.target?.result) {
@@ -192,7 +219,9 @@ export default function AdminGalleryPage() {
         try {
           await galleryService.updateItem(editingItem.id, formData);
         } catch (err) {
-          console.warn("Backend gallery update skipped/failed, updating client state.");
+          console.warn(
+            "Backend gallery update skipped/failed, updating client state."
+          );
         }
         updatedList = updatedList.map((i) =>
           i.id === editingItem.id ? { ...i, ...formData } : i
@@ -209,7 +238,9 @@ export default function AdminGalleryPage() {
           const res = await galleryService.createItem(formData);
           if (res?.data?.id) newItem.id = res.data.id;
         } catch (err) {
-          console.warn("Backend gallery create skipped/failed, updating client state.");
+          console.warn(
+            "Backend gallery create skipped/failed, updating client state."
+          );
         }
         updatedList.push(newItem);
         toast({
@@ -225,7 +256,8 @@ export default function AdminGalleryPage() {
     } catch (error) {
       toast({
         title: "Ошибка сохранения",
-        description: error.response?.data?.message || "Произошла ошибка при сохранении",
+        description:
+          error.response?.data?.message || "Произошла ошибка при сохранении",
         status: "error",
         duration: 4000,
       });
@@ -235,7 +267,12 @@ export default function AdminGalleryPage() {
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Вы уверены, что хотите удалить "${title || "элемент"}" из галереи?`)) return;
+    if (
+      !window.confirm(
+        `Вы уверены, что хотите удалить "${title || "элемент"}" из галереи?`
+      )
+    )
+      return;
 
     try {
       try {
@@ -260,7 +297,12 @@ export default function AdminGalleryPage() {
 
   const resolveMedia = (url) => {
     if (!url) return "/images/programs/high.jpg";
-    if (url.startsWith("/images/") || url.startsWith("data:") || url.startsWith("http")) return url;
+    if (
+      url.startsWith("/images/") ||
+      url.startsWith("data:") ||
+      url.startsWith("http")
+    )
+      return url;
     if (url.startsWith("/")) {
       const base = process.env.NEXT_PUBLIC_API_URL
         ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "")
@@ -270,78 +312,142 @@ export default function AdminGalleryPage() {
     return url;
   };
 
-  const filteredItems = selectedCategory === "all"
-    ? items
-    : items.filter((i) => i.category === selectedCategory);
+  const filteredItems =
+    selectedCategory === "all"
+      ? items
+      : items.filter((i) => i.category === selectedCategory);
 
   return (
     <Box>
-      <Flex justify="space-between" align="center" mb={6} flexWrap="wrap" gap={4}>
+      <Flex
+        justify="space-between"
+        align="center"
+        mb={6}
+        flexWrap="wrap"
+        gap={4}
+      >
         <Box>
-          <Heading size="lg" color="#002045">Галерея жизни и среды школы</Heading>
-          <Text color="gray.600" fontSize="sm" mt={1}>
+          <Heading
+            size="lg"
+            fontFamily="heading"
+            fontWeight="700"
+            color="#332B1F"
+            letterSpacing="-0.02em"
+          >
+            Галерея жизни и среды школы
+          </Heading>
+          <Text color="#6B6154" fontSize="sm" mt={1}>
             Управление фото- и видеоматериалами современной среды школы
           </Text>
         </Box>
         <Button
-          bg="#002045"
-          color="white"
-          _hover={{ bg: "#003366" }}
+          bg="#981509"
+          color="#FFFFFF"
+          borderRadius="10px"
+          px={4}
+          _hover={{ bg: "#7C1006" }}
           onClick={() => openModal()}
         >
-          <HStack spacing={2}>
-            <span className="material-symbols-outlined">add_photo_alternate</span>
+          <Flex align="center" gap={1.5}>
+            <Box
+              as="span"
+              className="material-symbols-outlined"
+              fontSize="19px"
+            >
+              add_photo_alternate
+            </Box>
             <Text>Добавить в галерею</Text>
-          </HStack>
+          </Flex>
         </Button>
       </Flex>
 
       {/* Category Filter Tabs */}
-      <HStack spacing={2} mb={6} overflowX="auto" pb={2}>
-        {CATEGORIES.map((cat) => (
-          <Button
-            key={cat.id}
-            size="sm"
-            rounded="xl"
-            variant={selectedCategory === cat.id ? "solid" : "outline"}
-            bg={selectedCategory === cat.id ? "#002045" : "transparent"}
-            color={selectedCategory === cat.id ? "white" : "gray.600"}
-            borderColor={selectedCategory === cat.id ? "#002045" : "gray.200"}
-            _hover={{ bg: selectedCategory === cat.id ? "#001835" : "gray.50" }}
-            onClick={() => setSelectedCategory(cat.id)}
-          >
-            {cat.label}
-          </Button>
-        ))}
-      </HStack>
+      <Flex
+        bg="#FFFFFF"
+        p={3.5}
+        borderRadius="14px"
+        border="1px solid #E7E0D2"
+        mb={6}
+        gap={1.5}
+        overflowX="auto"
+      >
+        {CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat.id;
+          return (
+            <Button
+              key={cat.id}
+              size="sm"
+              borderRadius="10px"
+              bg={active ? "#332B1F" : "transparent"}
+              color={active ? "#FFFFFF" : "#6B6154"}
+              fontWeight={active ? "600" : "500"}
+              _hover={{
+                bg: active ? "#4A3F2F" : "#FAF9F6",
+                color: active ? "#FFFFFF" : "#332B1F",
+              }}
+              onClick={() => setSelectedCategory(cat.id)}
+              flexShrink={0}
+            >
+              {cat.label}
+            </Button>
+          );
+        })}
+      </Flex>
 
       {isLoading ? (
         <Flex justify="center" align="center" minH="300px">
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="lg" color="#981509" />
         </Flex>
       ) : filteredItems.length === 0 ? (
-        <Box textAlign="center" py={12} bg="white" rounded="2xl" border="1px dashed" borderColor="gray.200">
-          <Text color="gray.500" mb={4}>В этой категории пока нет материалов</Text>
-          <Button size="sm" onClick={() => openModal()}>Добавить первый объект</Button>
+        <Box
+          textAlign="center"
+          py={14}
+          px={4}
+          bg="#FFFFFF"
+          borderRadius="14px"
+          border="1px dashed #D5CAB6"
+        >
+          <Box
+            as="span"
+            className="material-symbols-outlined"
+            fontSize="44px"
+            color="#D5CAB6"
+            mb={2}
+            display="block"
+          >
+            photo_library
+          </Box>
+          <Text color="#6B6154" mb={4} fontSize="sm">
+            В этой категории пока нет материалов
+          </Text>
+          <Button
+            size="sm"
+            bg="#981509"
+            color="#FFFFFF"
+            borderRadius="10px"
+            _hover={{ bg: "#7C1006" }}
+            onClick={() => openModal()}
+          >
+            Добавить первый объект
+          </Button>
         </Box>
       ) : (
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={5}>
           {filteredItems.map((item) => (
             <Box
               key={item.id}
-              bg="white"
-              rounded="2xl"
-              border="1px solid"
-              borderColor="gray.100"
+              bg="#FFFFFF"
+              borderRadius="14px"
+              border="1px solid #E7E0D2"
               overflow="hidden"
-              boxShadow="sm"
-              _hover={{ boxShadow: "md" }}
-              transition="all 0.2s"
+              boxShadow="0 2px 10px -4px rgba(51, 43, 31, 0.05)"
+              _hover={{ borderColor: "#D5CAB6", transform: "translateY(-2px)" }}
+              transition="all 0.2s ease"
               display="flex"
               flexDirection="column"
             >
               {/* Media Preview Box */}
-              <Box position="relative" h="200px" bg="black" overflow="hidden">
+              <Box position="relative" h="200px" bg="#332B1F" overflow="hidden">
                 {item.type === "video" ? (
                   <video
                     src={resolveMedia(item.url)}
@@ -349,41 +455,87 @@ export default function AdminGalleryPage() {
                     loop
                     muted
                     playsInline
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
                   />
                 ) : (
                   <img
                     src={resolveMedia(item.url)}
                     alt={item.title || "Галерея"}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
                     onError={(e) => {
                       e.currentTarget.src = "/images/programs/high.jpg";
                     }}
                   />
                 )}
 
-                <Box position="absolute" top={3} left={3} display="flex" gap={1.5}>
-                  <Badge bg="rgba(0,0,0,0.6)" color="white" px={2} py={0.5} rounded="md" fontSize="xs">
-                    {item.type === "video" ? "🎬 Видео" : "📷 Фото"}
+                <Flex position="absolute" top={3} left={3} gap={1.5}>
+                  <Badge
+                    bg="rgba(51, 43, 31, 0.82)"
+                    color="#FAF9F6"
+                    px={2}
+                    py={0.5}
+                    borderRadius="6px"
+                    fontSize="11px"
+                    fontWeight="600"
+                    display="inline-flex"
+                    alignItems="center"
+                    gap={1}
+                  >
+                    <Box
+                      as="span"
+                      className="material-symbols-outlined"
+                      fontSize="14px"
+                    >
+                      {item.type === "video" ? "videocam" : "photo_camera"}
+                    </Box>
+                    {item.type === "video" ? "Видео" : "Фото"}
                   </Badge>
                   {item.featured && (
-                    <Badge bg="yellow.400" color="black" px={2} py={0.5} rounded="md" fontSize="xs">
-                      ★ Главная
+                    <Badge
+                      bg="#981509"
+                      color="#FFFFFF"
+                      px={2}
+                      py={0.5}
+                      borderRadius="6px"
+                      fontSize="11px"
+                      fontWeight="600"
+                      display="inline-flex"
+                      alignItems="center"
+                      gap={1}
+                    >
+                      <Box
+                        as="span"
+                        className="material-symbols-outlined"
+                        fontSize="13px"
+                      >
+                        star
+                      </Box>
+                      Главная
                     </Badge>
                   )}
-                </Box>
+                </Flex>
 
                 <Box
                   position="absolute"
                   top={3}
                   right={3}
-                  bg="white"
+                  bg="rgba(255, 255, 255, 0.94)"
+                  border="1px solid #E7E0D2"
                   px={2}
                   py={0.5}
-                  rounded="md"
+                  borderRadius="6px"
                   fontSize="xs"
-                  fontWeight="bold"
-                  color="#002045"
+                  fontWeight="700"
+                  color="#332B1F"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   #{item.order || 0}
                 </Box>
@@ -393,38 +545,63 @@ export default function AdminGalleryPage() {
                 <Badge
                   alignSelf="flex-start"
                   mb={2}
-                  bg="purple.50"
-                  color="purple.700"
-                  fontSize="xs"
-                  px={2}
+                  bg="#F3EAD6"
+                  color="#332B1F"
+                  fontSize="11px"
+                  fontWeight="600"
+                  px={2.5}
                   py={0.5}
-                  rounded="md"
+                  borderRadius="6px"
                 >
-                  {CATEGORIES.find((c) => c.id === item.category)?.label || item.category}
+                  {CATEGORIES.find((c) => c.id === item.category)?.label ||
+                    item.category}
                 </Badge>
 
-                <Heading size="sm" color="#002045" mb={1} lineHeight="1.3">
+                <Heading
+                  size="sm"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
+                  mb={1}
+                  lineHeight="1.3"
+                >
                   {item.title || "Без названия"}
                 </Heading>
 
-                <Text fontSize="xs" color="gray.600" noOfLines={2} mb={4} flex={1}>
+                <Text
+                  fontSize="xs"
+                  color="#6B6154"
+                  lineClamp={2}
+                  lineHeight="1.55"
+                  mb={4}
+                  flex={1}
+                >
                   {item.caption || "Описание отсутствует"}
                 </Text>
 
-                <Flex justify="space-between" align="center" pt={3} borderTop="1px solid" borderColor="gray.100">
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  pt={3}
+                  borderTop="1px solid #F3EAD6"
+                >
                   <Button
-                    size="sm"
-                    variant="ghost"
-                    colorScheme="blue"
+                    size="xs"
+                    bg="#FFFFFF"
+                    color="#332B1F"
+                    border="1px solid #E7E0D2"
+                    borderRadius="8px"
+                    _hover={{ bg: "#F3EAD6" }}
                     onClick={() => openModal(item)}
                   >
                     Редактировать
                   </Button>
                   <Button
-                    size="sm"
-                    variant="ghost"
-                    color="red.500"
-                    _hover={{ bg: "red.50" }}
+                    size="xs"
+                    bg="transparent"
+                    color="#981509"
+                    borderRadius="8px"
+                    _hover={{ bg: "#FBF1F0" }}
                     onClick={() => handleDelete(item.id, item.title)}
                   >
                     Удалить
@@ -441,7 +618,8 @@ export default function AdminGalleryPage() {
         <Box
           position="fixed"
           inset={0}
-          bg="rgba(0, 0, 0, 0.5)"
+          bg="rgba(51, 43, 31, 0.48)"
+          backdropFilter="blur(4px)"
           zIndex={100}
           display="flex"
           alignItems="center"
@@ -450,198 +628,307 @@ export default function AdminGalleryPage() {
           onClick={closeModal}
         >
           <Box
-            bg="white"
-            rounded="2xl"
+            bg="#FFFFFF"
+            borderRadius="16px"
+            border="1px solid #E7E0D2"
             maxW="600px"
             w="full"
-            p={6}
-            boxShadow="2xl"
+            boxShadow="0 24px 60px -15px rgba(51, 43, 31, 0.28)"
             maxH="90vh"
             overflowY="auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <Flex justify="space-between" align="center" mb={6}>
-              <Heading size="md" color="#002045">
-                {editingItem ? "Редактировать объект галереи" : "Добавить объект в галерею"}
-              </Heading>
-              <Button size="sm" variant="ghost" onClick={closeModal}>✕</Button>
-            </Flex>
-
-            <form onSubmit={handleSubmit}>
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Заголовок / Название
-                </Text>
-                <Input
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="STEM лаборатория и робототехника"
-                />
-              </Box>
-
-              <Flex gap={4} mb={4}>
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Тип контента
-                  </Text>
-                  <select
-                    style={{
-                      width: "100%",
-                      height: "40px",
-                      padding: "0 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #CBD5E1",
-                      background: "#fff",
-                      fontSize: "14px",
-                      color: "#1E293B",
-                      outline: "none",
-                    }}
-                    value={formData.type}
-                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  >
-                    <option value="image">Фотография</option>
-                    <option value="video">Видео (автовоспроизведение)</option>
-                  </select>
-                </Box>
-
-                <Box flex={1}>
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Категория
-                  </Text>
-                  <select
-                    style={{
-                      width: "100%",
-                      height: "40px",
-                      padding: "0 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #CBD5E1",
-                      background: "#fff",
-                      fontSize: "14px",
-                      color: "#1E293B",
-                      outline: "none",
-                    }}
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  >
-                    {CATEGORIES.filter((c) => c.id !== "all").map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </Box>
-              </Flex>
-
-              <Box mb={4}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Ссылка на медиафайл или загрузка *
-                </Text>
-                <Flex gap={2} mb={2}>
-                  <Input
-                    required
-                    value={formData.url}
-                    onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                    placeholder="/images/... или https://..."
-                    size="sm"
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    isLoading={uploadingMedia}
-                  >
-                    Загрузить
-                  </Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*,video/*"
-                    style={{ display: "none" }}
-                    onChange={handleFileUpload}
-                  />
-                </Flex>
-
-                <Text fontSize="xs" color="gray.500" mb={1}>
-                  Быстрый выбор пресетов:
-                </Text>
-                <HStack spacing={2} wrap="wrap">
-                  {[
-                    { label: "Робототехника", url: "/images/programs/high.jpg", type: "image" },
-                    { label: "Естественные науки", url: "/images/programs/middle.jpg", type: "image" },
-                    { label: "Начальная школа", url: "/images/programs/primary.jpg", type: "image" },
-                    { label: "Дошколята", url: "/images/programs/preschool.jpg", type: "image" },
-                    { label: "Видео школы", url: "https://assets.mixkit.co/videos/preview/mixkit-group-of-students-studying-in-a-classroom-42654-large.mp4", type: "video" },
-                  ].map((preset) => (
-                    <Button
-                      key={preset.url}
-                      size="xs"
-                      variant="ghost"
-                      bg="gray.100"
-                      _hover={{ bg: "gray.200" }}
-                      onClick={() => setFormData({ ...formData, url: preset.url, type: preset.type })}
-                    >
-                      {preset.label}
-                    </Button>
-                  ))}
-                </HStack>
-              </Box>
-
-              <Flex gap={4} mb={4}>
-                <Box w="120px">
-                  <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                    Порядок
-                  </Text>
-                  <Input
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData({ ...formData, order: Number(e.target.value) })}
-                  />
-                </Box>
-
-                <Flex align="center" pt={6} gap={2}>
-                  <input
-                    type="checkbox"
-                    id="featured-check"
-                    checked={formData.featured}
-                    onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    style={{ width: "18px", height: "18px", cursor: "pointer" }}
-                  />
-                  <Text as="label" htmlFor="featured-check" fontSize="sm" fontWeight="semibold" color="#002045" cursor="pointer">
-                    Выводить в топ (Featured)
-                  </Text>
-                </Flex>
-              </Flex>
-
-              <Box mb={6}>
-                <Text as="label" display="block" fontSize="sm" fontWeight="semibold" mb={1.5} color="#002045">
-                  Подпись / Описание
-                </Text>
-                <Textarea
-                  rows={3}
-                  value={formData.caption}
-                  onChange={(e) => setFormData({ ...formData, caption: e.target.value })}
-                  placeholder="Краткое описание оборудования или зоны школы..."
-                />
-              </Box>
-
-              <Flex justify="flex-end" gap={3}>
-                <Button variant="ghost" onClick={closeModal}>Отмена</Button>
-                <Button
-                  type="submit"
-                  bg="#002045"
-                  color="white"
-                  _hover={{ bg: "#003366" }}
-                  isLoading={isSubmitting}
+            <Box h="4px" w="full" bg="#981509" />
+            <Box p={6}>
+              <Flex justify="space-between" align="center" mb={6}>
+                <Heading
+                  size="md"
+                  fontFamily="heading"
+                  fontWeight="700"
+                  color="#332B1F"
                 >
-                  {editingItem ? "Сохранить изменения" : "Добавить"}
+                  {editingItem
+                    ? "Редактировать объект галереи"
+                    : "Добавить объект в галерею"}
+                </Heading>
+                <Button
+                  size="xs"
+                  bg="#FAF9F6"
+                  color="#6B6154"
+                  border="1px solid #E7E0D2"
+                  borderRadius="8px"
+                  _hover={{ bg: "#F3EAD6", color: "#332B1F" }}
+                  onClick={closeModal}
+                  px={2}
+                >
+                  <Box
+                    as="span"
+                    className="material-symbols-outlined"
+                    fontSize="16px"
+                  >
+                    close
+                  </Box>
                 </Button>
               </Flex>
-            </form>
+
+              <form onSubmit={handleSubmit}>
+                <Box mb={4}>
+                  <Text {...labelStyle}>Заголовок / Название</Text>
+                  <Input
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    placeholder="STEM лаборатория и робототехника"
+                    {...inputStyle}
+                  />
+                </Box>
+
+                <Flex gap={4} mb={4}>
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Тип контента</Text>
+                    <select
+                      style={{
+                        width: "100%",
+                        height: "40px",
+                        padding: "0 12px",
+                        borderRadius: "10px",
+                        border: "1px solid #E7E0D2",
+                        background: "#FAF9F6",
+                        fontSize: "14px",
+                        color: "#332B1F",
+                        outline: "none",
+                      }}
+                      value={formData.type}
+                      onChange={(e) =>
+                        setFormData({ ...formData, type: e.target.value })
+                      }
+                    >
+                      <option value="image">Фотография</option>
+                      <option value="video">Видео (автовоспроизведение)</option>
+                    </select>
+                  </Box>
+
+                  <Box flex={1}>
+                    <Text {...labelStyle}>Категория</Text>
+                    <select
+                      style={{
+                        width: "100%",
+                        height: "40px",
+                        padding: "0 12px",
+                        borderRadius: "10px",
+                        border: "1px solid #E7E0D2",
+                        background: "#FAF9F6",
+                        fontSize: "14px",
+                        color: "#332B1F",
+                        outline: "none",
+                      }}
+                      value={formData.category}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
+                    >
+                      {CATEGORIES.filter((c) => c.id !== "all").map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Box>
+                </Flex>
+
+                <Box mb={4}>
+                  <Text {...labelStyle}>
+                    Ссылка на медиафайл или загрузка{" "}
+                    <Box as="span" color="#981509">*</Box>
+                  </Text>
+                  <Flex gap={2} mb={2}>
+                    <Input
+                      required
+                      value={formData.url}
+                      onChange={(e) =>
+                        setFormData({ ...formData, url: e.target.value })
+                      }
+                      placeholder="/images/... или https://..."
+                      size="sm"
+                      h="38px"
+                      {...inputStyle}
+                    />
+                    <Button
+                      size="sm"
+                      bg="#FFFFFF"
+                      color="#332B1F"
+                      border="1px solid #E7E0D2"
+                      borderRadius="10px"
+                      _hover={{ bg: "#F3EAD6" }}
+                      onClick={() => fileInputRef.current?.click()}
+                      loading={uploadingMedia}
+                    >
+                      Загрузить
+                    </Button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      style={{ display: "none" }}
+                      onChange={handleFileUpload}
+                    />
+                  </Flex>
+
+                  <Text fontSize="xs" color="#938879" mb={1.5}>
+                    Быстрый выбор пресетов:
+                  </Text>
+                  <HStack gap={1.5} wrap="wrap">
+                    {[
+                      {
+                        label: "Робототехника",
+                        url: "/images/programs/high.jpg",
+                        type: "image",
+                      },
+                      {
+                        label: "Естественные науки",
+                        url: "/images/programs/middle.jpg",
+                        type: "image",
+                      },
+                      {
+                        label: "Начальная школа",
+                        url: "/images/programs/primary.jpg",
+                        type: "image",
+                      },
+                      {
+                        label: "Дошколята",
+                        url: "/images/programs/preschool.jpg",
+                        type: "image",
+                      },
+                      {
+                        label: "Видео школы",
+                        url: "https://assets.mixkit.co/videos/preview/mixkit-group-of-students-studying-in-a-classroom-42654-large.mp4",
+                        type: "video",
+                      },
+                    ].map((preset) => (
+                      <Button
+                        key={preset.url}
+                        size="xs"
+                        bg="#F8F4EA"
+                        color="#332B1F"
+                        border="1px solid #E7E0D2"
+                        borderRadius="8px"
+                        _hover={{ bg: "#F3EAD6" }}
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            url: preset.url,
+                            type: preset.type,
+                          })
+                        }
+                      >
+                        {preset.label}
+                      </Button>
+                    ))}
+                  </HStack>
+                </Box>
+
+                <Flex gap={4} mb={4} align="center">
+                  <Box w="120px">
+                    <Text {...labelStyle}>Порядок</Text>
+                    <Input
+                      type="number"
+                      value={formData.order}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          order: Number(e.target.value),
+                        })
+                      }
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                      {...inputStyle}
+                    />
+                  </Box>
+
+                  <Flex
+                    align="center"
+                    mt={5}
+                    gap={2.5}
+                    px={3.5}
+                    py={2}
+                    bg="#F8F4EA"
+                    border="1px solid #E7E0D2"
+                    borderRadius="10px"
+                  >
+                    <input
+                      type="checkbox"
+                      id="featured-check"
+                      checked={formData.featured}
+                      onChange={(e) =>
+                        setFormData({ ...formData, featured: e.target.checked })
+                      }
+                      style={{
+                        width: "17px",
+                        height: "17px",
+                        cursor: "pointer",
+                        accentColor: "#981509",
+                      }}
+                    />
+                    <Text
+                      as="label"
+                      htmlFor="featured-check"
+                      fontSize="sm"
+                      fontWeight="600"
+                      color="#332B1F"
+                      cursor="pointer"
+                    >
+                      Выводить в топ (Featured)
+                    </Text>
+                  </Flex>
+                </Flex>
+
+                <Box mb={6}>
+                  <Text {...labelStyle}>Подпись / Описание</Text>
+                  <Textarea
+                    rows={3}
+                    value={formData.caption}
+                    onChange={(e) =>
+                      setFormData({ ...formData, caption: e.target.value })
+                    }
+                    placeholder="Краткое описание оборудования или зоны школы..."
+                    {...inputStyle}
+                  />
+                </Box>
+
+                <Flex
+                  justify="flex-end"
+                  gap={3}
+                  pt={4}
+                  borderTop="1px solid #E7E0D2"
+                >
+                  <Button
+                    bg="#FFFFFF"
+                    color="#6B6154"
+                    border="1px solid #E7E0D2"
+                    borderRadius="10px"
+                    _hover={{ bg: "#FAF9F6", color: "#332B1F" }}
+                    onClick={closeModal}
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    type="submit"
+                    bg="#981509"
+                    color="#FFFFFF"
+                    borderRadius="10px"
+                    _hover={{ bg: "#7C1006" }}
+                    loading={isSubmitting}
+                  >
+                    {editingItem ? "Сохранить изменения" : "Добавить"}
+                  </Button>
+                </Flex>
+              </form>
+            </Box>
           </Box>
         </Box>
       )}
 
-      <AdminToast toast={toastData} />
+      <AdminToast toastData={toastData} />
     </Box>
   );
 }
