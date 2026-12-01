@@ -15,9 +15,10 @@ import Link from "next/link";
 
 const navItems = [
   { href: "/", label: "Главная" },
-  { href: "/#about", label: "О нас" },
-  { href: "/#programs", label: "Программы" },
-  { href: "/#testimonials", label: "Отзывы" },
+  { href: "/programs", label: "Программы обучения" },
+  { href: "/universities", label: "Университеты выпускников" },
+  { href: "/teachers", label: "Преподаватели" },
+  { href: "/gallery", label: "Галерея кампуса" },
   { href: "/news", label: "Новости" },
   { href: "/apply", label: "Подать заявку" },
 ];
@@ -80,11 +81,10 @@ export default function Footer() {
             >
               <Box
                 as="img"
-                alt="Logo"
-                src="/ЛОГО.png"
+                alt="New Generation School (NGS) — НОУ Новое Поколение Фергана"
+                src="/ngs-logo.png"
                 h={12}
                 w="auto"
-                filter="brightness(0) invert(1)"
               />
               <Box>
                 <Text
@@ -103,7 +103,7 @@ export default function Footer() {
                   color="#d4b88c"
                   fontWeight="700"
                 >
-                  School · Fergana
+                  School · NGS · Fergana
                 </Text>
               </Box>
             </Flex>
@@ -114,8 +114,9 @@ export default function Footer() {
               maxW="sm"
               fontSize="sm"
             >
-              Где каждый успешен! Мы создаем среду для раскрытия талантов и
-              развития навыков будущего.
+              Частная школа НОУ «Новое Поколение» (New Generation School / NGS /
+              Yangi Avlod) в Фергане. Где каждый успешен — создаем среду для
+              раскрытия талантов и поступления в ведущие университеты мира.
             </Text>
             <Flex gap={3}>
               <IconButton

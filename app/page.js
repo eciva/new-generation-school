@@ -12,6 +12,17 @@ import LocationMap from "@/components/LocationMap";
 import Footer from "@/components/Footer";
 import AnimateInView from "@/components/AnimateInView";
 import IntroVideo from "@/components/IntroVideo";
+import { buildFaqJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const metadata = buildPageMetadata({
+  title:
+    "New Generation School (NGS) — Частная школа «Новое Поколение» в Фергане",
+  description:
+    "Официальный сайт частной школы New Generation School (NGS / НОУ «Новое Поколение» / Yangi Avlod) в Фергане, ул. Мустакиллик, 228. Полный цикл образования от 5 лет до 11 класса, олимпиады, IELTS, SAT, IT и 98% поступлений в вузы.",
+  path: "/",
+});
+
+const faqJsonLd = buildFaqJsonLd();
 
 // Map section types to their respective React components
 const ComponentMap = {
@@ -51,6 +62,10 @@ export default async function Home() {
   if (!pageData || !pageData.data || !pageData.data.sections || pageData.data.sections.length === 0) {
     return (
       <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
         <IntroVideo />
         <Navbar />
         <Hero />
@@ -103,6 +118,10 @@ export default async function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <IntroVideo />
       <Navbar />
       {heroSections.map((section) => renderSection(section, true))}

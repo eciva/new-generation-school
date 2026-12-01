@@ -2,6 +2,11 @@ import { Inter, Manrope } from "next/font/google";
 import ThemeProvider from "@/components/ThemeProvider";
 import VisitTracker from "@/components/VisitTracker";
 import ArchitecturalBackdrop from "@/components/ArchitecturalBackdrop";
+import {
+  CORE_KEYWORDS,
+  SITE_URL,
+  buildSchoolGraphJsonLd,
+} from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,56 +21,64 @@ const manrope = Manrope({
   weight: ["500", "600", "700", "800"],
 });
 
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const yandexVerification = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION;
+
 export const metadata = {
-  metadataBase: new URL("https://www.new-generation-school.uz"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: "New Generation School (NGS)",
   title: {
-    default: "New Generation School — Частная школа «Новое Поколение» Фергана",
-    template: "%s | New Generation School",
+    default:
+      "New Generation School (NGS) — Частная школа «Новое Поколение» в Фергане",
+    template: "%s | New Generation School (NGS) — Новое Поколение",
   },
   description:
-    "Частная инновационная школа НОУ «Новое Поколение» (New Generation School / NGS) в Фергане. Качественное образование от дошкольного отделения (5-7 лет) до 11 класса, сильные преподаватели, олимпиадная подготовка и поступление в ведущие мировые университеты.",
-  keywords: [
-    "New Generation School",
-    "Новое Поколение",
-    "НОУ Новое Поколение",
-    "НОУ новое поколение",
-    "New Generation School Fergana",
-    "NGS Fergana",
-    "NGS",
-    "школа Новое Поколение",
-    "школа Новое Поколение Фергана",
-    "частная школа Фергана",
-    "частные школы Фергана",
-    "лицей Фергана",
-    "дошкольное образование Фергана",
-    "подготовка к школе Фергана",
-    "частные школы Узбекистана",
-  ],
-  authors: [{ name: "New Generation School" }],
+    "Официальный сайт частной школы New Generation School (NGS / НОУ «Новое Поколение» / Yangi Avlod) в Фергане (ул. Мустакиллик, 228). Дошкольное отделение 5–7 лет и 1–11 классы, STEM, IT, олимпиады, IELTS, SAT и поступление в ведущие мировые университеты.",
+  keywords: CORE_KEYWORDS,
+  authors: [{ name: "New Generation School (НОУ «Новое Поколение»)", url: SITE_URL }],
   creator: "New Generation School",
-  publisher: "New Generation School",
+  publisher: "НОУ «Новое Поколение» (New Generation School)",
+  category: "education",
+  icons: {
+    icon: [
+      { url: "/ngs-logo.png", type: "image/png", sizes: "256x256" },
+      { url: "/favicon.ico" },
+    ],
+    apple: [{ url: "/ngs-logo.png", sizes: "256x256", type: "image/png" }],
+    shortcut: "/ngs-logo.png",
+  },
+  manifest: "/manifest.webmanifest",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
-    title: "New Generation School — Частная школа «Новое Поколение» Фергана",
+    title:
+      "New Generation School (NGS) — Частная школа «Новое Поколение» в Фергане",
     description:
-      "Инновационная частная школа в Фергане: углубленное обучение, современные технологии, сильные наставники и подготовка к топовым мировым вузам.",
-    url: "https://www.new-generation-school.uz",
-    siteName: "New Generation School (НОУ «Новое Поколение»)",
+      "Частная инновационная школа НОУ «Новое Поколение» (NGS / Yangi Avlod) в Фергане: обучение от дошколят до 11 класса, сильные преподаватели, IELTS/SAT и поступление в топовые вузы мира.",
+    url: SITE_URL,
+    siteName: "New Generation School (NGS) — НОУ «Новое Поколение»",
     locale: "ru_RU",
+    alternateLocale: ["uz_UZ", "en_US"],
     type: "website",
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "New Generation School (NGS) — Частная школа «Новое Поколение» в Фергане",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "New Generation School — Частная школа «Новое Поколение» Фергана",
+    title:
+      "New Generation School (NGS) — Частная школа «Новое Поколение» в Фергане",
     description:
-      "Инновационная частная школа в Фергане: образование мирового уровня от дошколят до выпускных классов.",
+      "Частная школа полного цикла в Фергане: дошкольное отделение — 11 класс, STEM, IT, олимпиадная подготовка и поступление в мировые университеты.",
+    images: [`${SITE_URL}/opengraph-image`],
   },
   robots: {
     index: true,
@@ -78,41 +91,17 @@ export const metadata = {
       "max-snippet": -1,
     },
   },
+  ...(googleVerification || yandexVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(yandexVerification ? { yandex: yandexVerification } : {}),
+        },
+      }
+    : {}),
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "School",
-  name: "New Generation School",
-  alternateName: [
-    "НОУ «Новое Поколение»",
-    "Новое Поколение",
-    "NGS",
-    "New Generation School Fergana",
-    "Частная школа Новое Поколение",
-  ],
-  url: "https://www.new-generation-school.uz",
-  logo: "https://www.new-generation-school.uz/ЛОГО.png",
-  description:
-    "Ведущая инновационная частная школа в Фергане. Полный цикл качественного среднего и дошкольного образования.",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "ул. Мукинат, 103",
-    addressLocality: "Фергана",
-    addressRegion: "Ферганская область",
-    addressCountry: "UZ",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 40.3833,
-    longitude: 71.7833,
-  },
-  telephone: "+998 73 244 00 22",
-  sameAs: [
-    "https://schools.emaktab.uz/v2/school?school=1000003044475",
-    "https://www.instagram.com/ngs.fergana",
-  ],
-};
+const schoolGraphJsonLd = buildSchoolGraphJsonLd();
 
 export default function RootLayout({ children }) {
   return (
@@ -127,7 +116,9 @@ export default function RootLayout({ children }) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schoolGraphJsonLd),
+          }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#faf9f6] text-[#332b1f]">

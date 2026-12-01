@@ -1,12 +1,20 @@
+import { SITE_URL } from "@/lib/seo";
+
 export default function robots() {
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/api/"],
+        disallow: ["/admin/", "/admin", "/api/"],
+      },
+      {
+        userAgent: "Yandex",
+        allow: "/",
+        disallow: ["/admin/", "/admin", "/api/"],
       },
     ],
-    sitemap: "https://www.new-generation-school.uz/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }
